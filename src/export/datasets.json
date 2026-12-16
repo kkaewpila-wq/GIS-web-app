@@ -1,0 +1,9 @@
+{
+ "plots": {
+  "file": "plots.csv",
+  "format": "csv",
+  "title": "รายแปลง Export 7 ธ.ค. เทียบ Report_Cane_growth",
+  "description": "จับคู่ด้วยรหัสแปลงจาก Export_20261207_104715.csv และชีต Report_Cane_growth",
+  "updated": "2026-12-07T04:15:31Z"
+ }
+}

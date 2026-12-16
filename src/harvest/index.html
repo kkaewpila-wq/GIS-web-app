@@ -1,0 +1,148 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.hv{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.hv h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.hv .lede{color:var(--color-fg-muted);margin:4px 0 0;max-width:70ch}
+.hv .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md)}
+.hv .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.hv .tile .lbl{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.hv .tile .big{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin-top:4px;display:block}
+.hv .tile .sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.hv .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-md)}
+.hv h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.hv .note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-sm)}
+.hv .chart{position:relative;min-height:220px}
+.hv .chart svg{display:block;width:100%}
+.hv .chart text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.hv .chart .val{fill:var(--color-fg)}
+.hv .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:2}
+.hv .tw{overflow:auto;max-height:520px}
+.hv table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:var(--cds-font-size-body)}
+.hv th,.hv td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.hv th:first-child,.hv td:first-child,.hv td.txt,.hv th.txt{text-align:left}
+.hv th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);position:sticky;top:0;background:var(--color-panel)}
+.hv td.hot{color:var(--color-bad);font-weight:var(--cds-font-weight-medium)}
+.hv .bar{display:inline-block;height:8px;border-radius:2px;background:var(--cds-chart-muted);vertical-align:middle;margin-right:6px}
+/* โทนน้ำเงิน ขาว ทอง */
+.hv{--hv-navy:#0B2A5B;--hv-blue:#1F4E9A;--hv-sky:#E8EEF8;--hv-gold:#C9A227;--hv-gold-soft:#F6EBC4}
+.hv header{background:linear-gradient(135deg,#0B2A5B 0%,#1F4E9A 100%);color:#fff;border-radius:var(--cds-radius);padding:var(--cds-pad-xl) var(--cds-pad-lg)}
+.hv header h1{color:#fff}
+.hv header h1::after{content:"";display:block;width:64px;height:3px;background:var(--hv-gold);margin-top:10px;border-radius:2px}
+.hv header .lede{color:#DCE5F3}
+.hv header .lede b{color:#F4D77A}
+.hv .tile{background:linear-gradient(180deg,var(--color-panel) 0%,var(--color-panel) 100%);border-color:color-mix(in srgb,var(--hv-gold) 45%,var(--color-border-line));box-shadow:0 1px 3px rgba(11,42,91,.08)}
+.hv .tile .lbl{color:var(--hv-blue);font-weight:var(--cds-font-weight-medium)}
+.hv .tile .big{color:var(--hv-navy)}
+.hv #tile-yield .big,.hv #tile-upd .big{color:#A8841A}
+.hv .card h2{color:var(--hv-navy)}
+.hv .card h2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hv-gold);margin-right:8px;vertical-align:middle}
+.hv th{background:var(--hv-navy);color:#fff;border-bottom:2px solid var(--hv-gold)}
+.hv tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--hv-sky) 55%,transparent)}
+.hv tbody tr:hover td{background:color-mix(in srgb,var(--hv-gold-soft) 70%,transparent)}
+.hv .legend{display:flex;gap:16px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:6px}
+.hv .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+@media (prefers-color-scheme: dark){.hv .tile .big{color:#9DB8E8}.hv .card h2{color:#C9D7F2}.hv tbody tr:nth-child(even) td{background:rgba(31,78,154,.15)}}
+/* สำหรับพิมพ์ / Export PDF */
+@media print{
+.hv,.hv *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hv{gap:12px}
+.hv .tw{overflow:visible;max-height:none}
+.hv th{position:static}
+.hv .tip{display:none}
+.hv .card,.hv .tile{box-shadow:none}
+.hv #zone-table,.hv #sup-table,.hv #plot-table{break-before:page}
+}
+</style>
+<div class="hv" lang="th" data-read>
+  <header id="top">
+    <h1>ผลตัดอ้อย ฤดูการผลิต 26/27</h1>
+    <p class="lede">แปลงในระบบ เทียบภาพดาวเทียม 13 ธ.ค. 2026 บิลรับอ้อย 30/11 ถึง 16/12 รายงาน GIS และไฟล์ตัดพันธุ์ 16/12/2026: ตัดแล้วประมาณ <b data-draw="k-share" data-source="kpi" data-field="cutShare" data-row="0">—</b> ของพื้นที่ และมี <b data-draw="k-upd2" data-source="kpi" data-field="upd" data-row="0">—</b> แปลงที่ตัดแล้วแต่ยังไม่อัปเดตการตัดในระบบ · <b data-draw="k-chg" data-source="kpi" data-field="chg" data-row="0">—</b> แปลงต้องแก้สถานะเข้าหีบ/ทำพันธุ์ตามการตัดพันธุ์จริง</p>
+  </header>
+
+  <section class="tiles" id="kpis">
+    <div class="card tile" id="tile-area" data-embeddable><div class="lbl">พื้นที่ในระบบ (ไร่)</div><span class="big dash-skeleton" data-draw="k-area" data-source="kpi" data-field="area" data-row="0">—</span><div class="sub"><span data-draw="k-plots" data-source="kpi" data-field="plots" data-row="0">—</span> แปลง</div></div>
+    <div class="card tile" id="tile-est" data-embeddable><div class="lbl">ตันประเมิน Cropcutting รอบ 2 (ตัน)</div><span class="big dash-skeleton" data-draw="k-est" data-source="kpi" data-field="est" data-row="0">—</span><div class="sub">เข้าหีบ <span data-draw="k-estD" data-source="kpi" data-field="estD" data-row="0">—</span> · ทำพันธุ์ <span data-draw="k-estS" data-source="kpi" data-field="estS" data-row="0">—</span> · เข้าหีบ+ทำพันธุ์ <span data-draw="k-estC" data-source="kpi" data-field="estC" data-row="0">—</span></div></div>
+    <div class="card tile" id="tile-cut" data-embeddable><div class="lbl">ตัดแล้วประเมิน (ไร่)</div><span class="big dash-skeleton" data-draw="k-cut" data-source="kpi" data-field="cut" data-row="0">—</span><div class="sub">จากภาพดาวเทียม 13 ธ.ค.</div></div>
+    <div class="card tile" id="tile-del" data-embeddable><div class="lbl">อ้อยเข้าหีบ + ตัดพันธุ์ (ตัน)</div><span class="big dash-skeleton" data-draw="k-tot" data-source="kpi" data-field="tot" data-row="0">—</span><div class="sub">เข้าหีบ <span data-draw="k-del" data-source="kpi" data-field="del" data-row="0">—</span> · ตัดพันธุ์ <span data-draw="k-seed" data-source="kpi" data-field="seed" data-row="0">—</span></div></div>
+    <div class="card tile" id="tile-yield" data-embeddable><div class="lbl">Yield จริง รวมตันพันธุ์ (ตัน/ไร่)</div><span class="big dash-skeleton" data-draw="k-yact" data-source="kpi" data-field="yAct" data-row="0">—</span><div class="sub">CC2 <span data-draw="k-ycc2" data-source="kpi" data-field="yCC2" data-row="0">—</span> · จริงเป็น <span data-draw="k-yratio" data-source="kpi" data-field="yRatio" data-row="0">—</span> ของ CC2</div></div>
+    <div class="card tile" id="tile-upd" data-embeddable><div class="lbl">ตัดแล้ว ยังไม่อัปเดต (แปลง)</div><span class="big dash-skeleton" data-draw="k-upd" data-source="kpi" data-field="upd" data-row="0">—</span><div class="sub"><span data-draw="k-updarea" data-source="kpi" data-field="updArea" data-row="0">—</span> ไร่</div></div>
+  </section>
+
+  <section class="card" id="upd-cats" data-embeddable>
+    <h2>แปลงที่ตัดแล้ว แต่ยังไม่อัปเดตการตัด</h2>
+    <p class="note">1 ตัดเสร็จ ยังไม่ปิดแปลง: ดาวเทียมเห็นว่าตัดเสร็จ แต่ในระบบยังเป็นกำลังตัด · 2 ตัดเสร็จ สถานะยังไม่อัปเดต: ไม่มีบันทึกการตัด · 3 เริ่มตัดแล้ว: ดาวเทียมเห็นว่ากำลังตัด หรือมีอ้อยเข้าหีบแล้ว แต่สถานะยังไม่เป็นกำลังตัด</p>
+    <div class="tw"><table data-source="updCat" data-row-key="cat">
+      <thead><tr><th data-field="cat">ประเภท</th><th data-field="action" class="txt">สิ่งที่ต้องทำ</th><th data-field="plots">แปลง</th><th data-field="area">พื้นที่ (ไร่)</th></tr></thead>
+      <tbody data-draw="updBody"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card" id="ds-table" data-embeddable>
+    <h2>แยก 3 สถานะ เข้าหีบ / ทำพันธุ์ / เข้าหีบ+ทำพันธุ์</h2>
+    <p class="note">ตัดพันธุ์จริงและมีอ้อยเข้าหีบ = เข้าหีบ+ทำพันธุ์ · ตัดพันธุ์จริง ไม่มีเข้าหีบ = ทำพันธุ์ · ไม่ได้ตัดพันธุ์ = เข้าหีบ · แปลงทำพันธุ์ที่ยังไม่ตัดคงสถานะเดิม · ตันประเมินจาก Cropcutting รอบ 2</p>
+    <div class="tw"><table data-source="byDS" data-row-key="key">
+      <thead><tr><th data-field="key">สถานะ</th><th data-field="plots">แปลง</th><th data-field="area">พื้นที่ (ไร่)</th><th data-field="est">ตันประเมิน CC รอบ 2</th><th data-field="cutShare">% ตัดแล้ว</th><th data-field="del">เข้าหีบ (ตัน)</th><th data-field="seed">ตัดพันธุ์ (ตัน)</th><th data-field="chg">ต้องแก้สถานะ</th><th data-field="upd">ยังไม่อัปเดต</th><th data-field="yAct">Yield จริง</th><th data-field="yCC2">Yield CC2</th><th data-field="yRatio">จริง ÷ CC2</th></tr></thead>
+      <tbody data-draw="dsBody"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card" id="zone-chart" data-embeddable>
+    <h2>% พื้นที่ตัดแล้ว รายเขต</h2>
+    <p class="note">พื้นที่ตัดแล้วประเมินจากดาวเทียม หารพื้นที่ในระบบของเขต</p>
+    <div class="chart dash-skeleton" data-draw="zoneChart" data-source="byZone"></div>
+  </section>
+
+  <section class="card" id="yield-chart" data-embeddable>
+    <h2>Yield จริง เทียบ Yield Cropcutting รอบ 2 รายเขต</h2>
+    <p class="note">ตัน/ไร่ เฉพาะแปลงที่ตัดเสร็จแล้ว · เขตที่ยังไม่มีแปลงตัดเสร็จไม่แสดง</p>
+    <div class="legend"><span><i style="background:#C9A227"></i>Yield จริง</span><span><i style="background:#1F4E9A"></i>Yield CC2</span></div>
+    <div class="chart dash-skeleton" data-draw="yieldChart" data-source="byZone"></div>
+  </section>
+
+  <section class="card" id="zone-table" data-embeddable>
+    <h2>สรุปรายเขต</h2>
+    <p class="note">Yield จริง = (ตันเข้าหีบ ใช้ตันตามบิลรับอ้อยก่อน ถ้าไม่มีบิลใช้ตันจากรายงานสรุปจำนวนตันต่อไร่ GIS + ตันตัดพันธุ์ตามไฟล์ตัดพันธุ์) ÷ พื้นที่ เฉพาะแปลงที่ตัดเสร็จแล้ว (ดาวเทียมเห็นว่าตัดเสร็จ หรือสถานะในรายงาน GIS ขึ้นต้นด้วย ตัดเสร็จ) · Yield CC2 = ตันประเมิน Cropcutting รอบ 2 ของแปลงเดียวกัน · ช่องว่างคือเขตที่ยังไม่มีแปลงตัดเสร็จ</p>
+    <div class="tw"><table data-source="byZone" data-row-key="key">
+      <thead><tr><th data-field="key">เขต</th><th data-field="plots">แปลง</th><th data-field="area">พื้นที่ (ไร่)</th><th data-field="est">ตันประเมิน CC รอบ 2</th><th data-field="cutShare">% ตัดแล้ว</th><th data-field="del">เข้าหีบ (ตัน)</th><th data-field="upd">ยังไม่อัปเดต (แปลง)</th><th data-field="yAct">Yield จริง (ตัน/ไร่)</th><th data-field="yCC2">Yield CC2 (ตัน/ไร่)</th><th data-field="yRatio">จริง ÷ CC2</th></tr></thead>
+      <tbody data-draw="zoneBody"></tbody>
+    </table></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card" id="cane-table" data-embeddable>
+      <h2>รายประเภทอ้อย</h2>
+      <div class="tw"><table data-source="byCane" data-row-key="key">
+        <thead><tr><th data-field="key">ประเภทอ้อย</th><th data-field="plots">แปลง</th><th data-field="area">พื้นที่ (ไร่)</th><th data-field="cutShare">% ตัดแล้ว</th><th data-field="del">เข้าหีบ (ตัน)</th><th data-field="upd">ยังไม่อัปเดต</th><th data-field="yAct">Yield จริง</th><th data-field="yCC2">Yield CC2</th><th data-field="yRatio">จริง ÷ CC2</th></tr></thead>
+        <tbody data-draw="caneBody"></tbody>
+      </table></div>
+    </section>
+    <section class="card" id="use-table" data-embeddable>
+      <h2>รายประเภทไร่ (ส่งเสริม / บริษัท / มืออาชีพ)</h2>
+      <div class="tw"><table data-source="byUse" data-row-key="key">
+        <thead><tr><th data-field="key">ประเภทไร่</th><th data-field="plots">แปลง</th><th data-field="area">พื้นที่ (ไร่)</th><th data-field="cutShare">% ตัดแล้ว</th><th data-field="del">เข้าหีบ (ตัน)</th><th data-field="upd">ยังไม่อัปเดต</th><th data-field="yAct">Yield จริง</th><th data-field="yCC2">Yield CC2</th><th data-field="yRatio">จริง ÷ CC2</th></tr></thead>
+        <tbody data-draw="useBody"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <section class="card" id="sup-table" data-embeddable>
+    <h2>รายหัวหน้าแปลง (ซับโซน)</h2>
+    <p class="note">เรียงตามจำนวนแปลงที่ตัดแล้วแต่ยังไม่อัปเดตการตัด ตัวแดงคือ 10 อันดับแรก</p>
+    <div class="tw"><table data-source="bySup" data-row-key="key">
+      <thead><tr><th data-field="key">ซับโซน</th><th data-field="name" class="txt">หัวหน้าแปลง</th><th data-field="zone">เขต</th><th data-field="plots">แปลง</th><th data-field="area">พื้นที่ (ไร่)</th><th data-field="cutShare">% ตัดแล้ว</th><th data-field="del">เข้าหีบ (ตัน)</th><th data-field="upd">ยังไม่อัปเดต</th><th data-field="yAct">Yield จริง</th><th data-field="yCC2">Yield CC2</th><th data-field="yRatio">จริง ÷ CC2</th></tr></thead>
+      <tbody data-draw="supBody"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card" id="plot-table" data-embeddable>
+    <h2>รายแปลงที่ตัดแล้ว แต่ยังไม่อัปเดตการตัด</h2>
+    <p class="note">เรียงตามเขตและซับโซน ดาวน์โหลดรายการทั้งหมดได้จาก Sources หรือไฟล์ Excel</p>
+    <div class="tw"><table data-source="updPlots" data-row-key="plot">
+      <thead><tr><th data-field="plot">เลขแปลง</th><th data-field="zone">เขต</th><th data-field="subzone_name" class="txt">หัวหน้าแปลง</th><th data-field="farmer" class="txt">ชาวไร่</th><th data-field="area_rai">พื้นที่ (ไร่)</th><th data-field="upd" class="txt">ประเภท</th><th data-field="sat_pct">ดาวเทียม % ตัด</th><th data-field="del_tons">เข้าหีบ (ตัน)</th></tr></thead>
+      <tbody data-draw="plotBody"></tbody>
+    </table></div>
+  </section>
+</div>
+<script src="calcs.js"></script>
+<script src="draw.js"></script>

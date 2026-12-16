@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ส่งงานปลูกอ้อย ปี 27/28 (14 ธ.ค. 69)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Noto+Serif+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/dash.css">
+<script src="../assets/d3.v7.min.js"></script>
+<script>window.DASH_CONFIG = {"datasets": {"changes": {"url": "../data/plant/changes.csv", "format": "csv"}, "leaders": {"url": "../data/plant/leaders.csv", "format": "csv"}, "trend": {"url": "../data/plant/trend.csv", "format": "csv"}, "zones": {"url": "../data/plant/zones.csv", "format": "csv"}}, "params": {}};</script>
+<script src="../assets/dash.js"></script>
+</head>
+<body>
+<nav class="site-nav"><a class="home" href="../">🌱 เมนูหลัก</a><select aria-label="เลือกหน้า" onchange="location.href=this.value"><option value="../gis/">แดชบอร์ด GIS ตันต่อไร่</option><option value="../cut/">ติดตามแปลงตัดอ้อย ฤดู 26/27</option><option value="../harvest/">แดชบอร์ดผลตัดอ้อย 26/27</option><option value="../remain/">แดชบอร์ดคาดการณ์อ้อยคงเหลือ</option><option value="../plant/" selected>ส่งงานปลูกอ้อย ปี 27/28 (14 ธ.ค. 69)</option><option value="../plant-all/">ติดตามปลูกอ้อยปี 27/28 รวมทุกเขต</option><option value="../plant-11dec/">ส่งงานปลูกอ้อย ปี 27/28 (11 ธ.ค., ฉบับก่อนหน้า)</option><option value="../variety/">แผนการจัดการและสัดส่วนพันธุ์อ้อย 3 ปี</option><option value="../lease/">ติดตามสัญญาเช่าที่ดิน มิตรลาว</option><option value="../export/">เทียบพื้นที่ปลูก Export 7 ธ.ค.</option></select><span class="src">ข้อมูลชุดเดียวกับใน Claude ณ วันที่สร้าง</span></nav>
+<main id="dash-root">
+<style>
+.sc-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-variant-numeric:tabular-nums}
+.sc-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.sc-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:4px 0 0}
+.sc-take{font-size:var(--cds-font-size-body);margin:var(--cds-gap-sm) 0 0;max-width:70ch}
+.sc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md)}
+.sc-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.sc-k-label{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.sc-k-val{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:6px 0 2px;white-space:nowrap}
+.sc-k-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.sc-good{color:var(--color-ok)} .sc-badtxt{color:var(--color-bad)}
+.sc-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:var(--cds-gap-md)}
+.sc-h{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.sc-cap{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-sm)}
+.sc-chart{position:relative;min-height:260px}
+.sc-chart svg text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.sc-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:5}
+.sc-legend{display:flex;gap:var(--cds-gap-md);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:6px}
+.sc-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.sc-tablewrap{overflow-x:auto}
+.sc-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption)}
+.sc-table th,.sc-table td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.sc-table th:first-child,.sc-table td:first-child,.sc-table .sc-l{text-align:left}
+.sc-table th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.sc-foot{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+</style>
+
+<div class="sc-wrap">
+  <header id="top">
+    <h1 class="sc-title">ติดตามส่งงานปลูกอ้อยเข้าระบบ ปี 27/28</h1>
+    <p class="sc-sub">ข้อมูลระบบ ณ 14 ธ.ค. 69 เวลา 09:55 น. เทียบรอบ 4, 7, 9 และ 11 ธ.ค. เป้ารวม 73,464 ไร่ (รายงานกลาง V3)</p>
+    <p class="sc-take">ส่งงานเข้าระบบแล้ว <b data-draw="t-pct" data-source="totals" data-field="pct" data-row="0">—</b>% ของเป้า ยังขาด <b data-draw="t-gap" data-source="totals" data-field="gap" data-row="0">—</b> ไร่ แต่มีแปลงที่ปลูกแล้วรอส่งหรือรอลงทะเบียนอีก <b data-draw="t-wait" data-source="totals" data-field="planted_wait" data-row="0">—</b> ไร่ ถ้าส่งครบจะเกินเป้า เขตที่ยังต่ำกว่า 95% ได้แก่ <b data-draw="t-low">—</b></p>
+  </header>
+
+  <section class="sc-kpis" id="kpis">
+    <div class="sc-card" id="kpi-sent" data-embeddable>
+      <div class="sc-k-label">ส่งงานแล้ว (ไร่)</div>
+      <div class="sc-k-val" data-draw="k-sent" data-source="totals" data-field="sent_rai" data-row="0">—</div>
+      <div class="sc-k-note">เทียบ 11 ธ.ค. <span data-draw="k-gain2" data-source="totals" data-field="gain_2d" data-row="0">—</span> ไร่ · จาก 4 ธ.ค. <span data-draw="k-gain7" data-source="totals" data-field="gain_week" data-row="0">—</span> ไร่</div>
+    </div>
+    <div class="sc-card" id="kpi-pct" data-embeddable>
+      <div class="sc-k-label">% ของเป้า 73,464 ไร่</div>
+      <div class="sc-k-val" data-draw="k-pct" data-source="totals" data-field="pct" data-row="0">—</div>
+      <div class="sc-k-note">ยังขาดอีก <span data-draw="k-gap" data-source="totals" data-field="gap" data-row="0">—</span> ไร่</div>
+    </div>
+    <div class="sc-card" id="kpi-wait" data-embeddable>
+      <div class="sc-k-label">ปลูกแล้ว แต่ยังไม่เข้าระบบ (ไร่)</div>
+      <div class="sc-k-val" data-draw="k-wait" data-source="totals" data-field="planted_wait" data-row="0">—</div>
+      <div class="sc-k-note">ยังไม่ส่ง <span data-draw="k-pp" data-source="totals" data-field="planted_pending_rai" data-row="0">—</span> · ไม่มีในระบบ <span data-draw="k-ni" data-source="totals" data-field="notinsys_rai" data-row="0">—</span></div>
+    </div>
+    <div class="sc-card" id="kpi-pending" data-embeddable>
+      <div class="sc-k-label">ยังไม่ส่งงาน (พื้นที่พร้อมปลูก)</div>
+      <div class="sc-k-val" data-draw="k-pend" data-source="totals" data-field="pending_rai" data-row="0">—</div>
+      <div class="sc-k-note"><span data-draw="k-pendp" data-source="totals" data-field="pending_plots" data-row="0">—</span> แปลง ในระบบ</div>
+    </div>
+  </section>
+
+  <section class="sc-grid2">
+    <div class="sc-card" id="trend-card" data-embeddable>
+      <h2 class="sc-h">ยอดส่งงานสะสม 5 รอบล่าสุด</h2>
+      <p class="sc-cap">ไร่ที่ส่งงานในระบบแล้ว เส้นประคือเป้า 73,464 ไร่</p>
+      <div class="sc-chart" data-draw="trend" data-source="trend"></div>
+    </div>
+    <div class="sc-card" id="pct-card" data-embeddable>
+      <h2 class="sc-h">% ส่งงานของเป้าแต่ละเขต</h2>
+      <p class="sc-cap">สีแดงคือต่ำกว่า 95% เส้นประคือ 95% และ 100%</p>
+      <div class="sc-chart" data-draw="pct" data-source="zones"></div>
+    </div>
+  </section>
+
+  <section class="sc-card" id="wait-card" data-embeddable>
+    <h2 class="sc-h">ปลูกแล้วแต่ยังไม่เข้าระบบ แยกเขต (ไร่)</h2>
+    <div class="sc-legend"><span><i class="sc-sw" data-draw="sw0"></i>อยู่ในระบบแต่ยังไม่ส่งงาน</span><span><i class="sc-sw" data-draw="sw1"></i>ไม่มีในระบบ (ต้องลงทะเบียน/เช็คเลขแปลง)</span></div>
+    <div class="sc-chart" data-draw="wait" data-source="zones"></div>
+  </section>
+
+  <section class="sc-card" id="zone-table-card" data-embeddable>
+    <h2 class="sc-h">สรุปรายเขต</h2>
+    <div class="sc-tablewrap">
+      <table class="sc-table" data-source="zones" data-row-key="zone">
+        <thead><tr>
+          <th data-field="zone">เขต</th><th data-field="target">เป้า (ไร่)</th><th data-field="sent_rai">ส่งแล้ว (ไร่)</th><th data-field="pct">% เป้า</th><th data-field="gain_prev">เทียบ 11 ธ.ค.</th><th data-field="pending_rai">ยังไม่ส่ง (ไร่)</th><th data-field="planted_pending_rai">ปลูกแล้วรอส่ง</th><th data-field="notinsys_rai">ไม่มีในระบบ</th>
+        </tr></thead>
+        <tbody data-draw="zone-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sc-card" id="change-card" data-embeddable>
+    <h2 class="sc-h">แปลงที่เปลี่ยนจาก 11 ธ.ค.</h2>
+    <p class="sc-cap">แปลงที่หายจาก export ยังไม่นับเป็นส่งงานแล้ว ควรเช็คในระบบ</p>
+    <div class="sc-tablewrap">
+      <table class="sc-table" data-source="changes" data-row-key="code">
+        <thead><tr><th data-field="kind" class="sc-l">รายการ</th><th data-field="code" class="sc-l">รหัสแปลง</th><th data-field="zone" class="sc-l">เขต</th><th data-field="leader" class="sc-l">หัวหน้าแปลง</th><th data-field="farmer" class="sc-l">ชาวไร่</th><th data-field="diff">ต่าง (ไร่)</th></tr></thead>
+        <tbody data-draw="change-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sc-card" id="leader-card" data-embeddable>
+    <h2 class="sc-h">หัวหน้าแปลงที่มีแปลงปลูกแล้วแต่ยังไม่ส่งงาน (ส่งได้เลย)</h2>
+    <p class="sc-cap">เรียงตามไร่ที่ปลูกแล้วรอส่ง 10 รายแรก</p>
+    <div class="sc-tablewrap">
+      <table class="sc-table" data-source="leaders" data-row-key="leader">
+        <thead><tr><th data-field="rank">#</th><th data-field="leader" class="sc-l">หัวหน้าแปลง</th><th data-field="zone" class="sc-l">เขต</th><th data-field="plots">ปลูกแล้วรอส่ง (แปลง)</th><th data-field="rai">ปลูกแล้วรอส่ง (ไร่)</th><th data-field="pending_rai">ยังไม่ส่งทั้งหมด (ไร่)</th></tr></thead>
+        <tbody data-draw="leader-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="sc-foot">
+    <summary>นิยามตัวเลข</summary>
+    <p>ส่งงานแล้ว = แปลงสถานะ "ติดตามกิจกรรมเสร็จ" ใน export ระบบ 14 ธ.ค. 09:55 น. ยังไม่ส่ง = แปลงพร้อมปลูกที่ยังไม่ส่งงาน (ตัดแปลงพักดิน เข้าหีบ และยกเลิกตาม Sheet2 ออกแล้ว) ปลูกแล้วรอส่ง = แปลงในระบบที่แผนเขตหรือภาคสนามยืนยันว่าปลูกแล้ว ไม่มีในระบบ = แปลงที่ปลูกตามแผนเขตแต่ไม่พบเลขแปลงในระบบ</p>
+  </details>
+</div>
+
+<script>
+window.SC = {
+  TARGET: 73464,
+  f0: d3.format(',.0f'),
+  f2: d3.format(',.2f'),
+  tip(box){ let t = box.querySelector('.sc-tip'); if(!t){ t = document.createElement('div'); t.className='sc-tip'; t.hidden = true; box.appendChild(t);} return t; },
+  showTip(box, t, ev, lines){ t.replaceChildren(...lines.map((s,i)=>{const d=document.createElement('div'); d.textContent=s; if(i===0) d.style.fontWeight='600'; return d;})); t.hidden=false; const r=box.getBoundingClientRect(); let x=ev.clientX-r.left+12, y=ev.clientY-r.top+12; const w=t.offsetWidth; if(x+w>r.width) x=Math.max(0,ev.clientX-r.left-w-12); t.style.left=x+'px'; t.style.top=y+'px'; }
+};
+dash.calc('totals', {
+  inputs: ['zones', 'trend'],
+  title: 'ยอดรวมทุกเขต',
+  description: 'รวมยอดรายเขตรอบล่าสุด และส่วนต่างจากรอบก่อนกับรอบแรก',
+  fn: (zones, trend) => {
+    const s = (k) => d3.sum(zones, (z) => +z[k]);
+    const sent = s('sent_rai'); const tr = trend.map((t) => +t.sent_rai);
+    const pp = s('planted_pending_rai'), ni = s('notinsys_rai');
+    return [{ sent_rai: +sent.toFixed(2), pct: +(sent / 73464 * 100).toFixed(1), gap: +(73464 - sent).toFixed(2),
+      planted_pending_rai: +pp.toFixed(2), notinsys_rai: +ni.toFixed(2), planted_wait: +(pp + ni).toFixed(2),
+      pending_rai: +s('pending_rai').toFixed(2), pending_plots: s('pending_plots'),
+      gain_2d: +(tr[tr.length-1] - tr[tr.length-2]).toFixed(2), gain_week: +(tr[tr.length-1] - tr[0]).toFixed(2) }];
+  }
+});
+</script>
+
+<script>
+(function(){
+  const T = (name, field, fmt) => dash.draw(name, (el) => {
+    const d = dash.data('totals');
+    el.classList.remove('dash-skeleton');
+    el.textContent = d.status === 'ok' && d.data ? fmt(d.data[0][field]) : '—';
+    if (fmt === pd && d.status === 'ok' && d.data) el.className = d.data[0][field] < 0 ? 'sc-badtxt' : 'sc-good';
+  });
+  const p0 = (v) => SC.f0(v), pd = (v) => d3.format('+,.0f')(v);
+  T('t-pct', 'pct', (v) => v.toFixed(1)); T('t-gap', 'gap', p0); T('t-wait', 'planted_wait', p0);
+  T('k-sent', 'sent_rai', p0); T('k-gain2', 'gain_2d', pd); T('k-gain7', 'gain_week', pd);
+  T('k-pct', 'pct', (v) => v.toFixed(1) + '%'); T('k-gap', 'gap', p0);
+  T('k-wait', 'planted_wait', p0); T('k-pp', 'planted_pending_rai', p0); T('k-ni', 'notinsys_rai', p0);
+  T('k-pend', 'pending_rai', p0); T('k-pendp', 'pending_plots', p0);
+  dash.draw('t-low', (el) => {
+    const z = dash.data('zones');
+    if (z.status !== 'ok') { el.textContent = '—'; return; }
+    const low = z.data.filter((r) => +r.pct < 95).sort((a,b)=>a.pct-b.pct).map((r) => `${r.zone} (${(+r.pct).toFixed(2)}%)`);
+    el.textContent = low.length ? low.join(', ') : 'ไม่มี';
+  });
+  dash.draw('sw1', (el) => { el.style.background = dash.colors[1]; });
+  dash.draw('sw0', (el) => { el.style.background = dash.colors[0]; });
+})();
+</script>
+
+<script>
+dash.draw('trend', (el) => {
+  const d = dash.data('trend');
+  if (d.status !== 'ok') { el.replaceChildren(document.createTextNode(d.status === 'error' ? 'โหลดข้อมูลไม่สำเร็จ' : '—')); return; }
+  const rows = d.data.map((r) => ({ label: r.label, v: +r.sent_rai }));
+  const W = el.clientWidth || 400, H = 260, m = { t: 24, r: 16, b: 28, l: 56 };
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'ยอดส่งงานสะสม ' + rows.map((r) => r.label + ' ' + SC.f0(r.v)).join(', '));
+  const x = d3.scalePoint(rows.map((r) => r.label), [m.l, W - m.r]).padding(0.3);
+  const y = d3.scaleLinear([69500, 74000], [H - m.b, m.t]);
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSize(0)).call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)'));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(',')).tickSize(-(W - m.l - m.r)))
+    .call((g) => { g.select('.domain').remove(); g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)'); });
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(SC.TARGET)).attr('y2', y(SC.TARGET)).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+  svg.append('text').attr('x', W - m.r).attr('y', y(SC.TARGET) - 6).attr('text-anchor', 'end').text('เป้า 73,464');
+  svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2.5).attr('d', d3.line().x((r) => x(r.label)).y((r) => y(r.v)));
+  const tip = SC.tip(el);
+  svg.selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.label)).attr('cy', (r) => y(r.v)).attr('r', 5).style('fill', dash.colors[0])
+    .on('pointermove', (ev, r) => SC.showTip(el, tip, ev, [r.label, SC.f2(r.v) + ' ไร่', (r.v / SC.TARGET * 100).toFixed(1) + '% ของเป้า']))
+    .on('pointerleave', () => { tip.hidden = true; });
+  svg.selectAll('.lbl').data(rows).join('text').attr('class', 'lbl').attr('x', (r) => x(r.label)).attr('y', (r) => y(r.v) + 18).attr('text-anchor', 'middle').text((r) => SC.f0(r.v));
+  el.appendChild(tip);
+});
+
+dash.draw('pct', (el) => {
+  const d = dash.data('zones');
+  if (d.status !== 'ok') { el.replaceChildren(document.createTextNode(d.status === 'error' ? 'โหลดข้อมูลไม่สำเร็จ' : '—')); return; }
+  const rows = d.data.map((r) => ({ zone: r.zone, pct: +r.pct, sent: +r.sent_rai, target: +r.target })).sort((a, b) => a.pct - b.pct);
+  const W = el.clientWidth || 400, bh = 18, m = { t: 6, r: 52, b: 22, l: 118 };
+  const H = m.t + m.b + rows.length * (bh + 4);
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', '% ส่งงานของเป้ารายเขต');
+  const x = d3.scaleLinear([85, 105], [m.l, W - m.r]).clamp(true);
+  const y = d3.scaleBand(rows.map((r) => r.zone), [m.t, H - m.b]).padding(0.18);
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(4).tickFormat((v) => v + '%').tickSize(0)).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).call((g) => g.select('.domain').remove());
+  const tip = SC.tip(el);
+  svg.selectAll('rect').data(rows).join('rect').attr('x', m.l).attr('y', (r) => y(r.zone)).attr('height', y.bandwidth()).attr('width', (r) => x(r.pct) - m.l).attr('rx', 2)
+    .style('fill', (r) => r.pct < 95 ? 'var(--cds-chart-status-critical)' : dash.colors[0])
+    .on('pointermove', (ev, r) => SC.showTip(el, tip, ev, [r.zone, r.pct.toFixed(2) + '% ของเป้า', 'ส่งแล้ว ' + SC.f0(r.sent) + ' / ' + SC.f0(r.target) + ' ไร่']))
+    .on('pointerleave', () => { tip.hidden = true; });
+  for (const v of [95, 100]) svg.append('line').attr('x1', x(v)).attr('x2', x(v)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+  svg.selectAll('.v').data(rows).join('text').attr('class', 'v').attr('x', (r) => x(r.pct) + 4).attr('y', (r) => y(r.zone) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => r.pct.toFixed(1) + '%');
+  el.appendChild(tip);
+});
+
+dash.draw('wait', (el) => {
+  const d = dash.data('zones');
+  if (d.status !== 'ok') { el.replaceChildren(document.createTextNode(d.status === 'error' ? 'โหลดข้อมูลไม่สำเร็จ' : '—')); return; }
+  const rows = d.data.map((r) => ({ zone: r.zone, a: +r.planted_pending_rai, b: +r.notinsys_rai, ap: +r.planted_pending_plots, bp: +r.notinsys_plots }))
+    .filter((r) => r.a + r.b > 0).sort((p, q) => (q.a + q.b) - (p.a + p.b));
+  const W = el.clientWidth || 400, bh = 20, m = { t: 4, r: 56, b: 22, l: 118 };
+  const H = m.t + m.b + rows.length * (bh + 4);
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'ไร่ที่ปลูกแล้วแต่ยังไม่เข้าระบบรายเขต');
+  const x = d3.scaleLinear([0, d3.max(rows, (r) => r.a + r.b) || 1], [m.l, W - m.r]).nice();
+  const y = d3.scaleBand(rows.map((r) => r.zone), [m.t, H - m.b]).padding(0.18);
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l - m.r) / 80))).tickFormat(d3.format(',')).tickSize(0)).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).call((g) => g.select('.domain').remove());
+  const tip = SC.tip(el);
+  const g = svg.selectAll('g.r').data(rows).join('g').attr('class', 'r')
+    .on('pointermove', (ev, r) => SC.showTip(el, tip, ev, [r.zone, `ยังไม่ส่ง ${SC.f0(r.a)} ไร่ (${r.ap} แปลง)`, `ไม่มีในระบบ ${SC.f0(r.b)} ไร่ (${r.bp} แปลง)`]))
+    .on('pointerleave', () => { tip.hidden = true; });
+  g.append('rect').attr('x', m.l).attr('y', (r) => y(r.zone)).attr('height', y.bandwidth()).attr('width', (r) => x(r.a) - m.l).style('fill', dash.colors[0]);
+  g.append('rect').attr('x', (r) => x(r.a)).attr('y', (r) => y(r.zone)).attr('height', y.bandwidth()).attr('width', (r) => x(r.a + r.b) - x(r.a)).style('fill', dash.colors[1]);
+  g.append('text').attr('x', (r) => x(r.a + r.b) + 4).attr('y', (r) => y(r.zone) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => SC.f0(r.a + r.b));
+  el.appendChild(tip);
+});
+
+dash.draw('zone-rows', (tb) => {
+  const d = dash.data('zones');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  for (const r of d.data) {
+    const tr = document.createElement('tr');
+    const cells = [r.zone, SC.f0(r.target), SC.f2(r.sent_rai), (+r.pct).toFixed(2) + '%', d3.format('+,.2f')(+r.gain_prev), SC.f2(r.pending_rai), SC.f2(r.planted_pending_rai), SC.f2(r.notinsys_rai)];
+    cells.forEach((c, i) => { const td = document.createElement('td'); td.textContent = c; if (i === 3 && +r.pct < 95) td.className = 'sc-badtxt'; tr.appendChild(td); });
+    tb.appendChild(tr);
+  }
+});
+
+dash.draw('change-rows', (tb) => {
+  const d = dash.data('changes');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  for (const r of d.data) {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-key', r.code);
+    [r.kind, r.code, r.zone, r.leader, r.farmer, d3.format('+,.2f')(+r.diff)].forEach((c, i) => { const td = document.createElement('td'); td.textContent = c; if (i < 5) td.className = 'sc-l'; if (i === 5 && +r.diff < 0) td.className = 'sc-badtxt'; tr.appendChild(td); });
+    tb.appendChild(tr);
+  }
+});
+
+dash.draw('leader-rows', (tb) => {
+  const d = dash.data('leaders');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  for (const r of d.data.slice(0, 10)) {
+    const tr = document.createElement('tr');
+    [r.rank, r.leader, r.zone, r.plots, SC.f2(r.rai), SC.f2(r.pending_rai)].forEach((c, i) => { const td = document.createElement('td'); td.textContent = c; if (i === 1 || i === 2) td.className = 'sc-l'; tr.appendChild(td); });
+    tb.appendChild(tr);
+  }
+});
+</script>
+
+</main>
+<script>dash._start();</script>
+</body>
+</html>

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ติดตามแปลงตัดอ้อย ฤดู 26/27</title>
+<meta name="claude:search" content="A sugarcane harvest tracker for the 2026/27 season in Laos with three views, including a subzone and per-staff performance table with cut area, pace in rai per day and days left. The other views are an overview report with KPI tiles, a plot map with district callouts, a district table and charts, and a Harvest operations view with collection status, harvested and unharvested plot counts, layer toggles on the field map and recent field records. People click a plot to record its cutting status, date, tonnes and a note.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+/* VOICE: a mill's official harvest report, crisp and numeric, readable by a zone supervisor.
+   IDEA: the national harvest & crushing overview sheet, redrawn for Savannakhet and Khammouane.
+   PICTURE: the plot map of Laos with district callouts; cane-leaf banner up top.
+   COLOUR and TYPE: navy section bars, cane green, pink for cut plots, harvest yellow underline; Prompt headings, Sarabun body.
+   LAYOUT: banner, filter bar, six KPI tiles, map + district table, three charts, zone bars, plot register. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f8,#0c1219);--card:light-dark(#fff,#141c26);--ink:light-dark(#0f2133,#e6edf4);--mute:light-dark(#5b6b7b,#93a3b3);--line:light-dark(#dde4ea,#26313d);
+--navy:#0b3a63;--navy2:#14588f;--green:#1f7a2e;--yel:#f2c230;--map:light-dark(#eef1f3,#111821);
+--todo:#6cb33f;--doing:#f2a516;--cut:#e8479b;--issue:#d4343f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sarabun,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.kv b{font-family:Prompt,Sarabun,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(2vw,10px)}
+.banner{background:var(--card);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.banner .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%);align-items:center;min-height:92px}
+.banner h1{font-size:clamp(20px,3.2vw,32px);line-height:1.15;margin:12px 0 2px;padding-left:12px;border-left:5px solid var(--navy);text-wrap:balance}
+.banner p{margin:0 0 12px 17px;font:600 clamp(14px,1.6vw,18px) Prompt,sans-serif;color:var(--mute)}
+.banner svg{width:100%;height:100%;min-height:92px;display:block}
+@media(max-width:600px){.banner .wrap{grid-template-columns:1fr}.banner svg{display:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 0;font-size:14px;color:var(--mute)}
+.bar label{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ink)}
+.chip{padding:3px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;color:var(--ink)}
+select,input,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+select,input,textarea{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kv{background:var(--card);border:1px solid var(--line);border-bottom:3px solid var(--yel);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center}
+.kv svg{width:40px;height:40px;grid-row:span 3}
+.kv span{font:600 14px Prompt,sans-serif}
+.kv b{font-size:clamp(20px,2.4vw,26px);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv b small{font-size:14px;font-weight:500;margin-left:4px}
+.kv em{font-style:normal;font-size:12px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+@media(max-width:900px){.grid,.g3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card>h2{margin:0;padding:9px 14px;font-size:17px;color:#fff;background:linear-gradient(90deg,var(--navy),var(--navy2));display:flex;gap:8px;align-items:center}
+.card>h2 svg{width:18px;height:18px;flex:none}
+.body{padding:12px 14px;flex:1}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:10px}#mapcard{grid-column:1/-1}
+@media(max-width:700px){.mapwrap{grid-template-columns:1fr}}
+#map{height:560px;border-radius:8px;border:1px solid var(--line);background:var(--map);position:relative}
+.leaflet-container{background:var(--map);font:inherit}
+.leaflet-tooltip.call{background:var(--card);color:var(--ink);border:1.5px solid var(--c);border-left-width:5px;border-radius:6px;padding:1px 6px;font:600 11px/1.3 Prompt,sans-serif;box-shadow:0 1px 4px #0003;white-space:nowrap}
+.leaflet-tooltip.call b{font-size:12px;margin-right:4px}
+.leaflet-tooltip.call::before{display:none}
+.dlab{background:none;border:0;box-shadow:none;font:600 12px Prompt,sans-serif;color:#7f93a6;opacity:.8;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.vlab{display:none;background:none;border:0;box-shadow:none;font:500 11px Sarabun,sans-serif;color:#333;text-shadow:0 0 2px #fff,0 0 2px #fff;padding:0 0 0 6px}
+.zhi .vlab{display:block}.zlo .dlab{font-size:11px}
+.leaflet-tooltip.dlab::before,.leaflet-tooltip.vlab::before{display:none}
+.leaflet-control-layers-toggle{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b3a63' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 8l10 5 10-5z'/%3E%3Cpath d='m2 13 10 5 10-5'/%3E%3C/svg%3E")!important;background-size:24px!important}
+.leaflet-control-layers{font:14px Sarabun,sans-serif;background:var(--card);color:var(--ink)}
+.lab{font:700 12px Prompt,sans-serif;color:var(--mute);background:none;border:0;box-shadow:none;letter-spacing:.04em}
+#load{position:absolute;inset:0;display:grid;place-items:center;z-index:600;color:var(--mute);pointer-events:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+thead th{background:var(--navy);color:#fff;font-weight:600;font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{background:var(--green);color:#fff;font-weight:700}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;background:var(--c);vertical-align:-1px}
+.side table{font-size:13px}.side th,.side td{padding:5px 6px}
+.hb{display:grid;grid-template-columns:7em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.hb .t{height:14px;background:var(--line);border-radius:3px;overflow:hidden;display:flex}.hb .t i{height:100%}
+.hb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}
+.zones{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 24px}
+.zb{display:grid;grid-template-columns:4.2em 1fr 4em;gap:8px;align-items:center;font-size:14px;padding:5px 0;background:none;border:0;text-align:left;cursor:pointer;min-height:36px}
+.zb .t{height:10px;background:var(--line);border-radius:5px;overflow:hidden;display:flex}.zb .t i{height:100%}
+.zb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:end}
+@media(max-width:600px){.filters{grid-template-columns:1fr 1fr}.filters .q{grid-column:1/-1}}
+.filters label,.ed label{display:block;font-size:13px;color:var(--mute);margin-top:6px}
+.filters input,.filters select,.ed input,.ed textarea{width:100%}
+tbody.click tr{cursor:pointer}tbody.click tr:hover td{background:color-mix(in srgb,var(--navy2) 8%,transparent)}
+.pill{display:inline-block;padding:0 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid var(--c)}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--navy);color:#fff;font-weight:600;cursor:pointer}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.seg button{min-height:42px;border-radius:8px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,transparent);font-weight:700}
+.dl{display:grid;grid-template-columns:6.5em 1fr;gap:1px 8px;font-size:13px;margin:6px 0}.dl dt{color:var(--mute)}.dl dd{margin:0}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.scroll{overflow-x:auto}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:6px;overflow-x:auto}
+nav.tabs a{padding:10px 14px;color:var(--mute);text-decoration:none;font:600 15px Prompt,sans-serif;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--navy2)}
+body.ops .ov,body.staff .ov,body:not(.ops) .op,body:not(.staff) .sf,body.staff #grid{display:none!important}
+.sf th.s{cursor:pointer}.sf th.s:hover{text-decoration:underline}
+.nm{border:0;background:none;padding:0;color:var(--navy2);cursor:pointer;font:inherit;text-decoration:underline dotted;min-height:0}
+.pbar{display:inline-block;width:80px;height:8px;background:var(--line);border-radius:4px;overflow:hidden;vertical-align:middle;margin-left:6px}.pbar i{display:block;height:100%;background:var(--cut)}
+td .sub{display:block;font-size:12px;color:var(--mute)}
+.op .crumb{font-size:14px;color:var(--mute);margin:14px 0 4px}.op .crumb b{color:var(--ink)}
+.op h1{font:700 clamp(26px,3.6vw,36px)/1.1 Prompt,sans-serif;margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.badge{font:600 12px Prompt,sans-serif;letter-spacing:.03em;padding:3px 10px;border-radius:12px;background:#fff4d6;color:#a25b00;border:1px solid #f2d27a}
+.op .lead{color:var(--mute);max-width:70ch;margin:6px 0 16px}
+.oc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.meta{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:14px;align-items:center}
+.meta>div+div{border-left:1px solid var(--line);padding-left:14px}
+@media(max-width:800px){.meta{grid-template-columns:1fr 1fr}.meta>div+div{border-left:0;padding-left:0}.meta>div:first-child{grid-column:1/-1}}
+.meta small{display:block;font:600 12px Prompt,sans-serif;color:var(--mute);letter-spacing:.03em}
+.meta select{width:100%;font-weight:600}
+.ok{display:inline-block;padding:2px 10px;border-radius:12px;background:#d9f7e4;color:#11743a;font-weight:600;font-size:14px}
+.ok.off{background:#eee;color:#666}
+.otiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media(max-width:1000px){.otiles{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.otiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative;min-height:130px}
+.ot span{font:600 14px Prompt,sans-serif}.ot b{display:block;font:700 clamp(24px,2.8vw,32px)/1.2 Prompt,sans-serif;margin-top:8px;font-variant-numeric:tabular-nums}
+.ot b small{font-size:15px;font-weight:500;margin-left:4px}.ot em{font-style:normal;font-size:13px;color:var(--mute);display:block}
+.ot i{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:9px;background:color-mix(in srgb,var(--c) 18%,transparent);display:grid;place-items:center;color:var(--c);font-style:normal;font-weight:700}
+.lyr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.lyr label{display:grid;grid-template-columns:auto 1fr;gap:0 10px;padding:10px 14px;cursor:pointer;border-right:1px solid var(--line)}
+.lyr label:has(input:checked){background:color-mix(in srgb,var(--navy2) 10%,transparent)}
+.lyr label.dis{opacity:.5;cursor:not-allowed}
+.lyr input{width:18px;height:18px;min-height:0;grid-row:span 2;margin-top:4px}
+.lyr b{font:600 15px Prompt,sans-serif}.lyr em{font-style:normal;font-size:12px;color:var(--mute)}
+.ohead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+.ohead h2{margin:0;font:600 19px Prompt,sans-serif}
+.act li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.act ul{list-style:none;margin:0;padding:0}
+footer{font-size:12px;color:var(--mute);padding:4px 0 24px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="../assets/nav.css">
+</head>
+<body>
+<nav class="site-nav"><a class="home" href="../">🌱 เมนูหลัก</a><select aria-label="เลือกหน้า" onchange="location.href=this.value"><option value="../gis/">แดชบอร์ด GIS ตันต่อไร่</option><option value="../cut/" selected>ติดตามแปลงตัดอ้อย ฤดู 26/27</option><option value="../harvest/">แดชบอร์ดผลตัดอ้อย 26/27</option><option value="../remain/">แดชบอร์ดคาดการณ์อ้อยคงเหลือ</option><option value="../plant/">ส่งงานปลูกอ้อย ปี 27/28 (14 ธ.ค. 69)</option><option value="../plant-all/">ติดตามปลูกอ้อยปี 27/28 รวมทุกเขต</option><option value="../plant-11dec/">ส่งงานปลูกอ้อย ปี 27/28 (11 ธ.ค., ฉบับก่อนหน้า)</option><option value="../variety/">แผนการจัดการและสัดส่วนพันธุ์อ้อย 3 ปี</option><option value="../lease/">ติดตามสัญญาเช่าที่ดิน มิตรลาว</option><option value="../export/">เทียบพื้นที่ปลูก Export 7 ธ.ค.</option></select><span class="src">ข้อมูลชุดเดียวกับใน Claude ณ วันที่สร้าง</span></nav>
+<header class="banner ov"><div class="wrap">
+  <div><h1>รายงานติดตามพื้นที่อ้อยและอ้อยเข้าหีบ รายเขต</h1><p>Laos Harvest & Crushing Overview · ฤดู 2026/27 · สะหวันนะเขต – คำม่วน</p></div>
+  <svg viewBox="0 0 400 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#cfe9f7"/><stop offset="1" stop-color="#f4fbe9"/></linearGradient>
+    <linearGradient id="lf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9bd35a"/><stop offset="1" stop-color="#2f7d22"/></linearGradient>
+    <path id="b" d="M0 92 C4 60 10 38 22 14 C16 40 12 64 10 92Z"/></defs>
+    <rect width="400" height="92" fill="url(#sky)"/>
+    <g fill="url(#lf)" id="leaves"></g>
+  </svg>
+</div></header>
+
+<div class="wrap">
+  <nav class="tabs"><a href="#overview" id="t-ov">ภาพรวมการตัด</a><a href="#staff" id="t-sf">เขตย่อย & พนักงาน</a><a href="#operations" id="t-op">Harvest operations</a></nav>
+  <div class="sf">
+    <div class="bar"><label>ข้อมูล ณ วันที่ <input type="date" id="asof3"></label><label>เขต <select id="sfz"><option value="">ทุกเขต</option></select></label><span class="note" style="margin:0">ชื่อพนักงานจากไฟล์ Crop cutting รอบ 2 (subzone_name) คลิกชื่อเพื่อแก้ · คลิกแถวเพื่อดูแปลงในทะเบียน</span></div>
+    <div class="kpis" id="sfk" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+    <section class="card" style="margin-bottom:14px"><h2>ผลงานพนักงานรายคน</h2><div class="body scroll"><table class="stack"><thead><tr><th class="s" data-k="per">พนักงาน (หัวหน้าเขตย่อย)</th><th class="s" data-k="sb">เขตย่อย</th><th class="n s" data-k="n">แปลง</th><th class="n s" data-k="t">ไร่รับผิดชอบ</th><th class="n s" data-k="cut">ตัดแล้ว (ไร่)</th><th class="n s" data-k="pc">% ตัด</th><th class="n s" data-k="w">ตัด 7 วัน (ไร่)</th><th class="n s" data-k="pace">ไร่/วัน</th><th class="n s" data-k="days">วันที่เหลือโดยประมาณ</th><th class="n s" data-k="ton">ตันจริง</th><th class="n s" data-k="issue">มีปัญหา</th><th class="n s" data-k="cc">จุด Crop cut 2</th><th class="n s" data-k="yc">ตัน/ไร่คาด (crop 80%)</th><th class="n s" data-k="ya">ตัน/ไร่จริง</th><th class="n s" data-k="yd">จริง vs คาด</th><th class="n s" data-k="yP">จริง ปลายฝน</th><th class="n s" data-k="yT">จริง ตอ</th></tr></thead><tbody id="sft" class="click"></tbody></table>
+      <p class="note">ไร่/วัน = พื้นที่ตัดแล้วใน 7 วันล่าสุดที่มีข้อมูลการตัด ÷ 7 · วันที่เหลือ = ไร่คงเหลือ ÷ ไร่/วัน · ตัน/ไร่จริง = ตันเข้าชั่ง ÷ ไร่ที่ตัดแล้ว (เฉพาะแปลงที่มีตันเข้าชั่ง) · จริง vs คาด เทียบกับตัน/ไร่ Crop cut 80% ของแปลงเดียวกัน (<b style="color:#c92a2a">แดง</b> ต่ำกว่าคาดเกิน 15%, <b style="color:#2f9e44">เขียว</b> สูงกว่าคาด) · คลิกหัวคอลัมน์เพื่อเรียง</p></div></section>
+    <section class="card" style="margin-bottom:14px"><h2>สรุปรายเขตย่อย (Subzone)</h2><div class="body scroll"><table class="stack"><thead><tr><th>เขต</th><th>เขตย่อย</th><th>พนักงาน</th><th class="n">แปลง</th><th class="n">พื้นที่ปลูก (ไร่)</th><th class="n">ตัดแล้ว (ไร่)</th><th class="n">คงเหลือ (ไร่)</th><th class="n">% ตัด</th><th class="n">ตันจริง</th></tr></thead><tbody id="sbt" class="click"></tbody></table></div></section>
+    <section class="card" style="margin-bottom:14px"><h2>ผลผลิต (ตัน/ไร่) แยกประเภทอ้อย</h2><div class="body scroll"><table class="stack"><thead><tr><th>ประเภท</th><th class="n">แปลงที่มีตันเข้าชั่ง</th><th class="n">ไร่ที่ตัด</th><th class="n">ตันเข้าชั่ง</th><th class="n">ตัน/ไร่จริง</th><th class="n">ตัน/ไร่คาด (แปลงเดียวกัน)</th><th class="n">จริง vs คาด</th><th class="n">ตัน/ไร่คาดทั้งฤดู (ทุกแปลง)</th></tr></thead><tbody id="yty"></tbody></table>
+      <p class="note">แยกคนตัด/รถตัดภายในประเภทอ้อยเดียวกัน เพราะอ้อยตอให้ผลผลิตต่ำกว่าปลายฝนมาก · คนตัด/รถตัดจากบิลรับอ้อย (คนขึ้น/รถคีบ = คนตัด)</p></div></section>
+    <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+      <section class="card"><h2>ชาวไร่ ตัน/ไร่จริงต่ำสุด 10 ราย</h2><div class="body scroll"><table class="stack"><thead><tr><th>ชาวไร่</th><th>เขตย่อย / พนักงาน</th><th>ประเภท</th><th class="n">ไร่ตัด</th><th class="n">ตัน/ไร่จริง</th><th class="n">คาด</th></tr></thead><tbody id="ylo" class="click"></tbody></table></div></section>
+      <section class="card"><h2>ชาวไร่ ตัน/ไร่จริงสูงสุด 10 ราย</h2><div class="body scroll"><table class="stack"><thead><tr><th>ชาวไร่</th><th>เขตย่อย / พนักงาน</th><th>ประเภท</th><th class="n">ไร่ตัด</th><th class="n">ตัน/ไร่จริง</th><th class="n">คาด</th></tr></thead><tbody id="yhi" class="click"></tbody></table></div></section>
+    </div>
+    <p class="note" style="margin-top:-6px">นับเฉพาะชาวไร่ที่ตัดแล้วอย่างน้อย 5 ไร่ · คลิกแถวเพื่อดูแปลงในทะเบียน</p>
+  </div>
+  <div class="op">
+    <div class="crumb">Agricultural intelligence › <b>Harvest monitoring</b></div>
+    <h1>Harvest operations <span class="badge">FIELD RECORDS</span></h1>
+    <p class="lead">ติดตามความพร้อมของชุดแปลง สถานะการตัดรายแปลง และบันทึกจากภาคสนาม ข้อมูลมาจากรายงานชั่ง บิลรับอ้อย การบันทึกของทีม และผลจำแนกการตัดจากภาพดาวเทียม 8–13/12/2026 (ใช้เทียบและเติมแปลงที่ยังไม่มีในรายงานชั่ง)</p>
+    <div class="oc meta">
+      <div><small>Plot collection</small><select id="coll"><option>Cutting2627 · 5,904 plots</option></select></div>
+      <div><small>SERVICE STATUS</small><span class="ok off" id="svc">Read-only</span></div>
+      <div><small>ผล HARVEST ล่าสุด</small><b id="lastcut">–</b></div>
+      <div><small>COLLECTION VERSION</small><b>v1</b> <span class="note">ณ 2 ธ.ค. 2026</span></div>
+    </div>
+    <div class="otiles" id="otiles"></div>
+    <div class="oc"><div class="ohead"><div><h2>Field intelligence map</h2><span class="note" id="lyrnote">Plot boundary, Harvest status</span></div>
+      <label class="note" style="display:flex;gap:8px;align-items:center">สถานะบนแผนที่ ณ วันที่ <input type="date" id="asof2"></label></div>
+      <div class="lyr" id="lyr">
+        <label class="dis" title="ต้องเชื่อมแหล่งภาพดาวเทียม"><input type="checkbox" disabled><b>False color</b><em>ต้องเชื่อมภาพดาวเทียม</em></label>
+        <label class="dis" title="ต้องเชื่อมแหล่งภาพดาวเทียม"><input type="checkbox" disabled><b>True color</b><em>ต้องเชื่อมภาพดาวเทียม</em></label>
+        <label><input type="checkbox" id="lnd"><b>NDVI</b><em>ค่าเฉลี่ยรายแปลง ภาพ 8–13/12</em></label>
+        <label><input type="checkbox" id="lsat"><b>Satellite harvest</b><em>สถานะจากดาวเทียม 13/12</em></label>
+        <label><input type="checkbox" id="lb" checked><b>Plot boundary</b><em>Collection geometry</em></label>
+        <label><input type="checkbox" id="lh" checked><b>Harvest status</b><em>Field records</em></label>
+        <label><input type="checkbox" id="ld" checked><b>Zone labels</b><em>% ตัดแล้วรายเขต</em></label>
+      </div>
+      <div class="legend" id="satlg" style="padding:6px 14px"></div><div id="opslot"></div>
+    </div>
+    <div class="oc"><div class="ohead"><div><h2>เทียบสถานะ: ดาวเทียม 13/12 กับรายงานชั่ง/บันทึก</h2><span class="note">จำนวนแปลง (ไร่) · คลิกช่องเพื่อดูรายแปลงในทะเบียน · ช่องสีแดงคือไม่ตรงกัน ควรให้พนักงานตรวจ</span></div></div><div class="scroll"><table class="stack"><thead id="cmph"></thead><tbody id="cmp" class="click"></tbody></table></div></div>
+    <div class="oc"><div class="ohead"><div><h2>ดาวเทียมเห็นตัดเสร็จ แต่ยังไม่ปิดแปลงในระบบ</h2><span class="note">ให้หัวหน้าเขตย่อยตรวจและปิดแปลง · A = รายงานชั่งยังเป็น "กำลังตัด" · B = ยังไม่มีอ้อยเข้าชั่งในรายงาน · คลิกแถวเพื่อดูรายแปลง</span></div></div>
+      <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;padding:0 14px 14px">
+        <div class="scroll"><table class="stack"><thead><tr><th>เขต</th><th class="n">A แปลง</th><th class="n">B แปลง</th><th class="n">รวมแปลง</th><th class="n">ไร่</th></tr></thead><tbody id="clz" class="click"></tbody></table></div>
+        <div class="scroll" style="max-height:420px"><table class="stack"><thead><tr><th>เขต</th><th>เขตย่อย / หัวหน้า</th><th class="n">A</th><th class="n">B</th><th class="n">รวม</th><th class="n">ไร่</th></tr></thead><tbody id="cls" class="click"></tbody></table></div>
+      </div></div>
+    <div class="oc act"><div class="ohead"><h2>บันทึกล่าสุดจากภาคสนาม</h2></div><ul id="act"></ul></div>
+  </div>
+  <div class="bar ov">
+    <label>ข้อมูล ณ วันที่ <input type="date" id="asof"></label>
+    <span>Crop Year <span class="chip">2026/27 (26/27)</span></span>
+    <label>แขวง <select id="fpv"><option value="">ทั้งหมด</option></select></label>
+    <label>เขต <select id="floc"><option value="">ทั้งหมด</option></select></label>
+    <span id="live" class="chip">ข้อมูลตั้งต้น 16 ธ.ค. 2026</span>
+  </div>
+
+  <div class="kpis ov" id="kpis"></div>
+
+  <div class="grid" id="grid">
+    <section class="card" id="mapcard"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>แผนที่แปลงอ้อยมิตรลาว (รายเขต)</h2>
+      <div class="body mapwrap" id="mw">
+        <div style="position:relative"><div id="map"></div><div id="load">กำลังโหลดแผนที่…</div></div>
+        <div class="side" id="side"></div>
+      </div>
+      <p class="note" style="padding:0 14px 10px">ขอบเขตประเทศ: Natural Earth · ถนนและขอบเขตเมือง: Overture Maps / © OpenStreetMap contributors (ODbL) · ตำแหน่งหมู่บ้านเฉลี่ยจากแปลงในหมู่บ้านนั้น · คลิกแปลงเพื่อบันทึกการตัด</p>
+    </section>
+    <section class="card ov"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>รายงานการตัดอ้อยรายเขต</h2>
+      <div class="body scroll"><table class="stack"><thead><tr><th>เขต</th><th class="n">พื้นที่ปลูก (ไร่)</th><th class="n">ตัดแล้ว (ไร่)</th><th class="n">คงเหลือ (ไร่ / %)</th><th class="n">ตันสะสม</th><th class="n">เป้าเขต (ตัน)</th><th class="n">% เป้า (โรงงาน)</th></tr></thead><tbody id="rep"></tbody></table>
+      <p class="note">% คงเหลือเทียบกับพื้นที่ปลูกของเขต · ตันสะสมจากรายงานชั่ง · เป้าเขตและ % เป้าจากรายงานโรงงาน (เขต 1–9 = CF1–CF9, เขต 88 = มืออาชีพ) ยอดรวม % เป้ารวมสถานีขนถ่าย</p></div>
+    </section>
+  </div>
+
+  <div class="g3 ov">
+    <section class="card"><h2>พื้นที่ตัดแล้ว รายเขต (ไร่)</h2><div class="body" id="c1"></div></section>
+    <section class="card"><h2>สัดส่วนพื้นที่ตัดแล้ว / คงเหลือ</h2><div class="body"><div class="fig" id="c2"><svg></svg></div><div class="legend" id="c2l"></div></div></section>
+    <section class="card"><h2>แนวโน้มพื้นที่ตัดสะสม (ไร่)</h2><div class="body"><div class="fig" id="c3"><svg></svg></div></div></section>
+  </div>
+
+  
+
+  <section class="card ov" style="margin-bottom:14px"><h2>สรุปรายประเภทไร่ และประเภทอ้อย</h2><div class="body">
+    <div class="scroll"><table class="stack"><thead><tr><th>ประเภทไร่</th><th class="n">แปลง</th><th class="n">ไร่ปลูก</th><th class="n">ตัดแล้ว (ไร่)</th><th class="n">% ตัด</th><th class="n">ตัดเสร็จ / กำลังตัด (แปลง)</th><th class="n">ตันเข้าชั่ง</th><th class="n">ตัน/ไร่จริง</th><th class="n">ตันคาดทั้งฤดู</th><th class="n">เป้าโรงงาน (ตัน)</th><th class="n">% เป้า</th></tr></thead><tbody id="ftt"></tbody></table></div>
+    <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>ประเภทอ้อย</th><th class="n">แปลง</th><th class="n">ไร่ปลูก</th><th class="n">ตัดแล้ว (ไร่)</th><th class="n">% ตัด</th><th class="n">ตัดเสร็จ / กำลังตัด (แปลง)</th><th class="n">ตันเข้าชั่ง</th><th class="n">ตัน/ไร่จริง</th><th class="n">ตัน/ไร่คาด</th><th class="n">ตันคาดทั้งฤดู</th></tr></thead><tbody id="ctt"></tbody></table></div>
+    <p class="note">ประเภทไร่จากไฟล์ GIS (UsersType) แยกไร่ส่งเสริมตามสายของโรงงาน: สาย 1 = เขต 1, 3, 4, 5 · สาย 2 = เขต 2, 6, 7, 8, 9 · ไร่บริษัท = เขต 10–71 · เป้าและ % เป้าจากรายงานโรงงานล่าสุด (เป้าไร่ส่งเสริม 1 ไม่รวมมืออาชีพ) · ตัน/ไร่จริง = ตันเข้าชั่ง ÷ ไร่ที่ตัดของแปลงที่มีตัน · ตามตัวกรองแขวง/เขตด้านบน</p></div></section>
+  <section class="card ov" style="margin-bottom:14px"><h2>แปลงตัดพันธุ์ (ส่งพันธุ์ปลูกฤดู 27/28) <span id="sdate" style="font-weight:400;opacity:.85"></span></h2><div class="body">
+    <div class="legend" id="sk" style="gap:6px 22px;font-size:14px;margin-bottom:10px"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>เขตแหล่งพันธุ์</th><th class="n">แปลงตัดพันธุ์</th><th class="n">ไร่</th><th class="n">ตันพันธุ์</th><th class="n">ตัน/ไร่</th><th class="n">พบในแผนที่ (แปลง)</th><th class="n">ในระบบยังเป็น "ยังไม่ตัด" (แปลง)</th><th class="n">ไร่</th></tr></thead><tbody id="sdt"></tbody></table></div>
+    <p class="note" id="sdn"></p></div></section>
+  <section class="card ov" style="margin-bottom:14px"><h2>รายงานอ้อยเข้าหีบจากโรงงาน <span id="mdate" style="font-weight:400;opacity:.85"></span></h2><div class="body">
+    <div class="legend" id="mk" style="gap:6px 22px;font-size:14px;margin-bottom:10px"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>ฝ่ายไร่</th><th>เขต</th><th class="n">เป้าหมายเขต (ตัน)</th><th class="n">เข้าหีบวันนี้</th><th class="n">สะสม (ตัน)</th><th class="n">% เทียบเป้ารวม</th><th class="n">ไฟไหม้สะสม</th><th class="n">คนตัด สะสม</th><th class="n">รถตัด สะสม</th><th class="n">คนขึ้น สะสม</th><th class="n">รถคีบ สะสม</th></tr></thead><tbody id="mt"></tbody></table></div>
+    <p class="note" id="mst"></p></div></section>
+    <section class="card" style="margin-bottom:14px"><h2>ทะเบียนแปลงและบันทึกการตัด</h2><div class="body">
+    <div class="filters">
+      <div class="q"><label for="fq">ค้นหา (โควตา, F_ID, gis_id, ชื่อชาวไร่, บ้าน, เขตย่อย, รหัสพนักงาน)</label><input id="fq" type="search" autocomplete="off"></div>
+      <div><label for="fct">สด/ไฟไหม้</label><select id="fct"><option value="">ทั้งหมด</option><option>ตัดสด</option><option>อ้อยไฟไหม้</option><option value="-">ยังไม่ระบุ</option></select></div>
+      <div><label for="fsat">ดาวเทียม 13/12</label><select id="fsat"><option value="">ทั้งหมด</option><option value="HARVESTED">ตัดแล้ว</option><option value="HARVESTING">กำลังตัด</option><option value="UNHARVESTED">ยังไม่ตัด</option><option value="NA">ไม่ชัด/ไม่มีภาพ</option><option value="MIS">ไม่ตรงกับรายงานชั่ง/บันทึก</option><option value="CLOSE">ตัดเสร็จแต่ยังไม่ปิดแปลงในระบบ</option></select></div>
+      <div><label for="fcm">วิธีตัด</label><select id="fcm"><option value="">ทั้งหมด</option><option>คนตัด</option><option>รถตัด</option><option value="-">ยังไม่ระบุ</option></select></div>
+      <div><label for="fs">สถานะ</label><select id="fs"><option value="">ทุกสถานะ</option><option value="todo">ยังไม่ตัด</option><option value="doing">กำลังตัด</option><option value="cut">ตัดแล้ว</option><option value="issue">มีปัญหา</option></select></div>
+      <div><button class="btn g" id="exp" hidden>ดาวน์โหลด CSV</button></div>
+    </div>
+    <p class="note" id="cnt"></p>
+    <div class="scroll"><table class="stack"><thead><tr><th>gis_id</th><th>โควตา</th><th>ชาวไร่</th><th>เมือง</th><th>เขต</th><th>ประเภท</th><th class="n">ไร่</th><th>สถานะ</th><th>วันตัด</th><th>สด/ไฟไหม้</th><th>คนตัด/รถตัด</th><th>ดาวเทียม 13/12</th></tr></thead><tbody id="tb" class="click"></tbody></table></div>
+    <div class="pager"><button class="btn g" id="pv">ก่อนหน้า</button><span id="pg"></span><button class="btn g" id="nx">ถัดไป</button></div>
+  </div></section>
+
+  <footer>ข้อมูลตั้งต้น: รายงานชั่งน้ำหนัก GIS_รายงานสรุปจำนวนตันต่อไร่ (30/11–16/12/2026) สำหรับแปลงที่มีอ้อยเข้าชั่ง (ตัด ≥95% = ตัดแล้ว, ที่เหลือ = กำลังตัด และนับพื้นที่ตัดไปแล้วตามรายงาน) และ Cut2627 (tbl_gis ณ 2 ธ.ค. 2026) สำหรับแปลงที่มี D_CUT ตั้งแต่ 1 ต.ค. 2026 · อ้อยเข้าหีบสะสม = น้ำหนักสุทธิจากรายงานชั่ง · คนตัด/รถตัด มาจากบิลรับอ้อย cane_receipt161226v1 (30/11–16/12/2026) (คนขึ้น/รถคีบ = คนตัด, รถตัด = รถตัด ตรงกับรายงานโรงงาน; ถ้าแปลงมีหลายเที่ยวใช้ตามน้ำหนักส่วนใหญ่) · เกรดอ้อยในบิลไม่ใช่สด/ไฟไหม้ (รายงานโรงงานมีอ้อยไฟไหม้แค่ 0.4%) จึงไม่ใช้แยก สด/ไฟไหม้รายแปลงบันทึกเองได้ในหน้านี้ · สถานะที่บันทึกในหน้านี้ทับค่าตั้งต้นและทุกคนที่เปิดหน้านี้เห็นตรงกัน · พื้นที่ใช้ RAI · ผลผลิตคาดใช้ ตัน/ไร่80 (คอลัมน์ GT) จาก Crop cutting ครั้งที่ 2 ที่ 80% ชีต Report_อ้อยเข้าหีบทั้งหมด_2627 × พื้นที่ RAI (ถ้าไม่มีใช้ Y_CROP2) · สถานะจากดาวเทียม: harvest-plot-results-Cutting2627 ภาพ 13/12/2026 4,236 แปลง และ 8/12 อีก 1,667 แปลงที่ภาพใหม่ยังไม่ครอบคลุม ใช้เป็นสถานะตั้งต้นเฉพาะแปลงที่รายงานชั่งและ D_CUT ยังไม่มี แต่ดาวเทียมเห็นว่าตัดแล้ว (81 แปลง) หรือกำลังตัด (110 แปลง นับพื้นที่ตาม % ที่ดาวเทียมเห็น) · แปลง gis_id 9872 ไม่มีรูปแปลงในไฟล์จึงไม่แสดงบนแผนที่</footer>
+</div>
+
+<script src="leaflet.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SL={todo:'ยังไม่ตัด',doing:'กำลังตัด',cut:'ตัดแล้ว',issue:'มีปัญหา'};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+const COL={todo:css('todo'),doing:css('doing'),cut:css('cut'),issue:css('issue')};
+const LOCC=['#f2c230','#3aa845','#9ad14b','#27b5e6','#e2703a','#8e6bd6','#d94f8a','#4c8fd6','#a0a0a0','#16a39a','#c9a227','#777'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmt=(n,d=0)=>Number(n).toLocaleString('th-TH',{maximumFractionDigits:d,minimumFractionDigits:d});
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const thd=s=>{if(!s)return '';const [y,m,d]=s.split('-');return `${+d}/${+m}/${y}`};
+let P=[],byId=new Map(),saved=new Map(),layers=new Map(),sel=null,db=null,page=0,locCol={},calls=[];const PS=50;
+$('asof').value=today();
+
+// banner leaves
+{let h='';for(let i=0;i<46;i++){const x=150+i*5.6+((i*37)%11),s=.6+((i*53)%40)/50,r=((i*29)%34)-17;h+=`<use href="#b" transform="translate(${x} ${8+((i*17)%20)}) rotate(${r} 10 92) scale(${s} 1)" opacity="${.65+((i*13)%35)/100}"/>`}$('leaves').innerHTML=h}
+
+function st(p){const asof=$('asof').value||today();const s=saved.get(String(p.id));let o=s?{s:s.s||'todo',d:s.d||'',t:s.t??'',n:s.n||'',at:s.at||'',ct:s.ct||p.ct0||'',cm:s.cm||p.cm0||'',ver:true}:{s:p.bs||(p.cut?'cut':'todo'),d:p.cut||'',t:p.wt??'',n:'',ct:p.ct0||'',cm:p.cm0||''};
+  if(o.s!=='todo'&&o.d&&o.d>asof)o={...o,s:'todo'};return o}
+const inScope=p=>(!$('fpv').value||p.pv===$('fpv').value)&&(!$('floc').value||p.z===$('floc').value);
+
+const map=L.map('map',{preferCanvas:true,zoomSnap:.5,attributionControl:false});
+const rend=L.canvas({padding:.3,tolerance:3});
+map.createPane('bpane').style.zIndex=350;map.createPane('rpane').style.zIndex=410;map.createPane('opane').style.zIndex=420;
+['rpane','opane'].forEach(p=>map.getPane(p).style.pointerEvents='none');
+const rR=L.canvas({pane:'rpane',padding:.3}),rO=L.canvas({pane:'opane',padding:.3}),rB=L.canvas({pane:'bpane',padding:.3});
+const G={roads:L.layerGroup(),minor:L.layerGroup(),dist:L.layerGroup(),zone:L.layerGroup(),vil:L.layerGroup()};
+async function loadLayers(){
+  let d;try{d=await (await fetch('layers.json')).json()}catch(e){return}
+  const RC={t:['#d9480f',3],p:['#e8590c',2.6],s:['#f08c00',2.2],e:['#f59f00',1.6]};
+  for(const [c,n,g] of d.rM){const [col,w]=RC[c]||RC.e;L.polyline(g,{renderer:rR,color:col,weight:w,opacity:.9,interactive:false}).addTo(G.roads)}
+  for(const g of d.rm)L.polyline(g,{renderer:rR,color:'#8d8d8d',weight:.8,opacity:.8,interactive:false}).addTo(G.minor);
+  for(const x of d.d){L.polygon(x.r,{renderer:rO,color:'#7f93a6',weight:1,opacity:.45,dashArray:'5 5',fill:false,interactive:false}).addTo(G.dist);
+    L.tooltip({permanent:true,direction:'center',className:'dlab',pane:'tooltipPane'}).setLatLng(x.c).setContent('เมือง'+esc(x.n)).addTo(G.dist)}
+  for(const x of d.v){L.circleMarker(x.c,{renderer:rO,radius:2.5,color:'#333',weight:1,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(G.vil);
+    L.tooltip({permanent:true,direction:'right',className:'vlab'}).setLatLng(x.c).setContent('บ.'+esc(x.n)).addTo(G.vil)}
+  G.roads.addTo(map);G.dist.addTo(map);G.vil.addTo(map);
+  L.control.layers(null,{'ถนนสายหลัก':G.roads,'ถนนรอง/ทางเกวียน (ซูมใกล้)':G.minor,'ขอบเขตเมือง':G.dist,'หมู่บ้าน':G.vil},{collapsed:true,position:'topright'}).addTo(map);
+  zoomCls();
+}
+function zoomCls(){const z=map.getZoom(),c=map.getContainer();c.classList.toggle('zhi',z>=11);c.classList.toggle('zlo',z<10)}
+map.on('zoomend',zoomCls);
+
+async function load(){
+  const [r,b]=await Promise.all([fetch('plots.json'),fetch('base.json').then(x=>x.json()).catch(()=>[])]);
+  for(const c of b){L.polygon(c.g,{renderer:rend,interactive:false,weight:c.n==='Laos'?1.6:1,color:c.n==='Laos'?'#0b3a63':'#8aa0b3',fillColor:c.n==='Laos'?css('card'):'#8aa0b3',fillOpacity:c.n==='Laos'?.9:.12}).addTo(map)}
+  [['ลาว',16.95,105.75],['ไทย',16.6,104.35],['แม่น้ำโขง',16.9,104.7]].forEach(([t,a,o],i)=>L.tooltip({permanent:true,direction:'center',className:'lab'}).setLatLng([a,o]).setContent(t).addTo(map));
+  const rd=r.body.getReader();let got=0,ch=[];
+  for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('load').textContent=`กำลังโหลดแผนที่… ${fmt(got/1048576,1)} MB`}
+  P=JSON.parse(await new Blob(ch).text());P.forEach(p=>byId.set(String(p.id),p));
+  const locs=[...new Set(P.map(p=>p.z))].sort((a,b)=>a-b);
+  locs.forEach((l,i)=>locCol[l]=`hsl(${(i*137.5)%360} 62% 48%)`);
+  $('fpv').innerHTML+=[...new Set(P.map(p=>p.pv))].map(v=>`<option>${esc(v)}</option>`).join('');
+  fillLoc();
+  const bounds=L.latLngBounds([]);
+  for(const p of P){if(!p.g.length)continue;const lay=L.polygon(p.g,{renderer:rend,weight:.5,color:'#1d2a1a',opacity:.45,fillOpacity:.85,fillColor:COL[st(p).s]});
+    lay.on('click',()=>pick(p.id,false));layers.set(String(p.id),lay);lay.addTo(map);bounds.extend(lay.getBounds())}
+  map.fitBounds(bounds,{padding:[10,10]});$('load').remove();
+  // district callouts at plot centroids
+  for(const l of locs){const ps=P.filter(p=>p.z===l&&p.g.length);if(ps.length<100)continue;let a=0,o=0;ps.forEach(p=>{a+=p.g[0][0][0][0];o+=p.g[0][0][0][1]});
+    calls.push({l,t:L.tooltip({permanent:true,direction:'center',offset:[0,0],className:'call',interactive:false}).setLatLng([a/ps.length,o/ps.length]).addTo(map)})}
+  map.on('zoomend moveend',placeCalls);renderAll();placeCalls();loadLayers();
+}
+function placeCalls(){
+  const boxes=[];const items=calls.map(c=>({c,pt:map.latLngToContainerPoint(c.t.getLatLng())})).sort((a,b)=>a.pt.y-b.pt.y);
+  for(const it of items){const w=(it.c.t.getElement()?.offsetWidth||80),hh=22;let dx=0,dy=0;
+    for(let k=0;k<40;k++){const x=it.pt.x+dx-w/2,y=it.pt.y+dy-hh/2;if(!boxes.some(b=>x<b.x+b.w+4&&x+w+4>b.x&&y<b.y+hh&&y+hh>b.y)){boxes.push({x,y,w});break}dy=(k%2?-1:1)*Math.ceil((k+1)/2)*(hh+2);dx=(k%4<2?1:-1)*Math.min(k,6)*6}
+    it.c.t.options.offset=[dx,dy];it.c.t.update()}
+}
+function fillLoc(){const pv=$('fpv').value,cur=$('floc').value;const ls=[...new Set(P.filter(p=>!pv||p.pv===pv).map(p=>p.z))].sort((a,b)=>a-b);$('floc').innerHTML='<option value="">ทั้งหมด</option>'+ls.map(l=>`<option value="${esc(l)}" ${l===cur?'selected':''}>เขต ${esc(l)}</option>`).join('')}
+const SCOL={HARVESTED:COL.cut,HARVESTING:COL.doing,UNHARVESTED:COL.todo,UNKNOWN:'#9aa5b1',NO_DATA:'#cfd6dd'},SSL={HARVESTED:'ตัดแล้ว',HARVESTING:'กำลังตัด',UNHARVESTED:'ยังไม่ตัด',UNKNOWN:'ไม่ชัด (เมฆ/เงา)',NO_DATA:'ไม่มีภาพ'};
+const ndc=v=>v==null?'#cfd6dd':`hsl(${Math.max(0,Math.min(120,(v-.15)/.6*120))} 70% 42%)`;
+const mis=p=>{const s=st(p).s;return !!p.ss&&(((s==='cut'||s==='doing')&&p.ss==='UNHARVESTED')||(s==='todo'&&(p.ss==='HARVESTED'||p.ss==='HARVESTING')))};
+function restyle(){const B=$('lb').checked,Hs=$('lh').checked,SA=$('lsat').checked,ND=$('lnd').checked;for(const [id,l] of layers){const p=byId.get(id),on=inScope(p);l.setStyle({fillColor:SA?SCOL[p.ss]||'#cfd6dd':ND?ndc(p.sn):Hs?COL[st(p).s]:'#8fae7a',fillOpacity:on?(Hs?.85:.35):.15,opacity:B?(on?.45:.1):0})}if(sel)layers.get(sel)?.setStyle({weight:3,color:'#ffd84a',opacity:1})}
+
+const cutA=(p,s)=>s.s==='cut'?p.rai:s.s==='doing'?Math.min(p.ca||0,p.rai):0;
+function agg(ps){const o={n:0,t:0,cut:0,doing:0,issue:0,todo:0,ton:0,est:0,nc:0,nd:0,nt:0,ni:0,qa:new Set(),qs:new Set(),ql:new Set(),qt:new Set(),qc:new Set()};for(const p of ps){const s=st(p);o.n++;o.qa.add(p.q);if(s.s==='cut'||s.s==='doing')o.qs.add(p.q);if(s.s!=='cut')o.ql.add(p.q);if((s.s==='cut'||s.s==='doing')&&s.t!==''&&s.t!=null&&+s.t>0)o.qt.add(p.q);if(s.s==='issue')o.ni++;if((s.s==='cut'||s.s==='doing')&&s.t!==''&&s.t!=null&&+s.t>0)o.nt++;o.t+=p.rai;const a=cutA(p,s);o.cut+=a;if(s.s==='doing'){o.doing+=p.rai-a;o.nd++;if(s.t!==''&&s.t!=null)o.ton+=+s.t}else if(s.s!=='cut')o[s.s]+=p.rai;o.est+=p.rai*(p.yc||p.y);if(s.s==='cut'){o.nc++;if(s.t!==''&&s.t!=null)o.ton+=+s.t}}return o}
+function renderAll(){if(P.length){renderOps();renderStaff()}restyle();renderKpi();renderRep();renderCharts();renderZones();renderTable();if(sel)renderPanel();else renderSide()}
+
+const ring=(pct,c)=>`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="none" stroke="${css('line')}" stroke-width="6"/><circle cx="20" cy="20" r="15" fill="none" stroke="${c}" stroke-width="6" stroke-dasharray="${pct*.9425} 94.25" transform="rotate(-90 20 20)"/></svg>`;
+const ico={plant:'<svg viewBox="0 0 40 40"><g stroke="#3aa845" stroke-width="3" stroke-linecap="round"><path d="M20 36V8M20 22l-10-9M20 18l11-10M20 28l-12-4M20 26l12-5"/></g></svg>',
+ cut:'<svg viewBox="0 0 40 40" fill="none" stroke="#2f7d22" stroke-width="2.6"><rect x="4" y="14" width="20" height="12" rx="2"/><path d="M24 18h6l5 6v2H24"/><circle cx="11" cy="29" r="4" fill="#fff"/><circle cx="29" cy="29" r="4" fill="#fff"/></svg>',
+ left:'<svg viewBox="0 0 40 40" fill="#6cb33f"><path d="M8 36l3-22 3 22zM16 36l4-28 4 28zM26 36l3-20 3 20z"/></svg>',
+ truck:'<svg viewBox="0 0 40 40" fill="none" stroke="#3aa845" stroke-width="2.6"><path d="M3 12h20v14H3zM23 17h7l6 6v3H23"/><circle cx="10" cy="29" r="3.5" fill="#fff"/><circle cx="29" cy="29" r="3.5" fill="#fff"/></svg>'};
+function renderKpi(){
+  const o=agg(P.filter(inScope)),left=o.t-o.cut,pc=o.t?o.cut/o.t*100:0,qa=o.qa.size,qd=[...o.qa].filter(q=>!o.ql.has(q)).length;
+  $('kpis').innerHTML=[[ico.plant,'พื้นที่ปลูกทั้งหมด',fmt(o.t),'ไร่',`${fmt(o.n)} แปลง · ${fmt(qa)} โควตาชาวไร่`],[ico.cut,'พื้นที่ตัดแล้ว',fmt(o.cut),'ไร่',`ตัดเสร็จ ${fmt(o.nc)} แปลง · กำลังตัด ${fmt(o.nd)} แปลง · เริ่มตัดแล้ว ${fmt(o.qs.size)} โควตา`],[ico.left,'พื้นที่คงเหลือ',fmt(left),'ไร่',`ยังไม่ตัด ${fmt(o.n-o.nc-o.nd)} แปลง · กำลังตัด ${fmt(o.nd)} แปลง${o.ni?` · มีปัญหา ${fmt(o.ni)} แปลง`:''} · ${fmt(o.ql.size)} โควตายังตัดไม่หมด`],
+   [ico.truck,'อ้อยเข้าหีบสะสม',fmt(o.ton),'ตัน',`จาก ${fmt(o.nt)} แปลง ${fmt(o.qt.size)} โควตา · คาดการณ์ทั้งฤดู ${fmt(o.est)} ตัน`],[ring(pc,COL.cut),'% พื้นที่ตัดแล้ว',fmt(pc,1),'%',`ตัดเสร็จ ${fmt(o.nc)} จาก ${fmt(o.n)} แปลง (${fmt(o.n?o.nc/o.n*100:0,1)}%) · ตัดหมดทั้งโควตา ${fmt(qd)} จาก ${fmt(qa)} โควตา`],[ring(100-pc,COL.todo),'% พื้นที่คงเหลือ',fmt(100-pc,1),'%',`ยังตัดไม่เสร็จ ${fmt(o.n-o.nc)} แปลง (${fmt(o.n?(o.n-o.nc)/o.n*100:0,1)}%) · ${fmt(o.ql.size)} โควตา (${fmt(qa?o.ql.size/qa*100:0,1)}%)`]]
+   .map(([i,a,b,u,e])=>`<div class="kv">${i}<span>${a}</span><b>${b}<small>${u}</small></b><em>${e}</em></div>`).join('');
+}
+function byLoc(){const m=new Map();for(const p of P.filter(inScope)){if(!m.has(p.z))m.set(p.z,[]);m.get(p.z).push(p)}return [...m].map(([l,ps])=>[l,agg(ps)]).sort((a,b)=>a[0]-b[0])}
+const FG=p=>p.ut==='บริษัท'?'ไร่บริษัท':p.ut==='มืออาชีพ'?'มืออาชีพ':['1','3','4','5'].includes(p.z)?'ไร่ส่งเสริม สาย 1':'ไร่ส่งเสริม สาย 2';
+const FGM={'ไร่บริษัท':['10','30','40','71','22','60','61','70'],'ไร่ส่งเสริม สาย 1':['CF1','CF3','CF4','CF5'],'ไร่ส่งเสริม สาย 2':['CF2','CF6','CF7','CF8','CF9'],'มืออาชีพ':['รวมมืออาชีพ']};
+function renderType(){
+  const ps=P.filter(inScope),grp=(key,ord)=>{const m=new Map(ord.map(k=>[k,[]]));for(const p of ps){const k=key(p);if(!m.has(k))m.set(k,[]);m.get(k).push(p)}m.set('รวม',ps);return [...m].filter(([,v])=>v.length)};
+  const st2=v=>{const o=agg(v);let at=0,ar=0,af=0;for(const p of v){const s=st(p),a=cutA(p,s);if(s.s!=='todo'&&s.t!==''&&s.t!=null&&+s.t>0&&a>0){at+=+s.t;ar+=a;af+=a*(p.yc||p.y)}}o.ya=ar?at/ar:0;o.yf=ar?af/ar:0;o.yfa=o.t?o.est/o.t:0;return o};
+  const base=(k,o)=>`<td${k==='รวม'?'':' style="font-weight:600"'}>${esc(k)}</td><td class="n">${fmt(o.n)}</td><td class="n">${fmt(o.t)}</td><td class="n">${fmt(o.cut)}</td><td class="n">${fmt(o.t?o.cut/o.t*100:0,1)}%<span class="pbar"><i style="width:${Math.min(100,o.t?o.cut/o.t*100:0)}%"></i></span></td><td class="n">${fmt(o.nc)} / ${fmt(o.nd)}</td><td class="n">${o.ton?fmt(o.ton):'–'}</td><td class="n">${o.ya?fmt(o.ya,2):'–'}</td>`;
+  $('ftt').innerHTML=grp(FG,Object.keys(FGM)).map(([k,v])=>{const o=st2(v),zs=k==='รวม'?Object.values(FGM).flat():FGM[k]||[],ms=zs.map(z=>MILLZ[z]).filter(Boolean),tg=ms.reduce((t,m)=>t+m.tg,0),ca=k==='รวม'&&MILLT?MILLT.ca:ms.reduce((t,m)=>t+m.ca,0),tg2=k==='รวม'&&MILLT?MILLT.tg:tg;
+    return `<tr${k==='รวม'?' class="tot"':''}>${base(k,o)}<td class="n">${fmt(o.est)}</td><td class="n">${tg2?fmt(tg2):'–'}</td><td class="n">${tg2?fmt(ca/tg2*100,1)+'%':'–'}</td></tr>`}).join('');
+  $('ctt').innerHTML=grp(p=>'อ้อย'+p.ty+(p.use==='อ้อยพันธุ์'?' (อ้อยพันธุ์)':''),['อ้อยปลายฝน','อ้อยปลายฝน (อ้อยพันธุ์)','อ้อยตอ','อ้อยตอ (อ้อยพันธุ์)']).map(([k,v])=>{const o=st2(v);return `<tr${k==='รวม'?' class="tot"':''}>${base(k,o)}<td class="n">${fmt(o.yfa,2)}</td><td class="n">${fmt(o.est)}</td></tr>`}).join('');
+}
+function renderRep(){renderType();
+  const rows=byLoc(),T=agg(P.filter(inScope));
+  $('rep').innerHTML=rows.map(([l,o])=>`<tr><td><span class="sw" style="--c:${locCol[l]}"></span>เขต ${esc(l)}</td><td class="n">${fmt(o.t)}</td><td class="n">${fmt(o.cut)}</td><td class="n">${fmt(o.t-o.cut)} / ${fmt((o.t-o.cut)/o.t*100)}%</td><td class="n">${o.ton?fmt(o.ton):'–'}</td>${(m=>m?`<td class="n">${fmt(m.tg)}</td><td class="n" style="font-weight:600;color:${m.ca/m.tg<.05?'#c92a2a':m.ca/m.tg>=.15?'#2f9e44':'inherit'}">${fmt(m.ca/m.tg*100,1)}%</td>`:'<td class="n">–</td><td class="n">–</td>')(MILLZ[l.length==1?'CF'+l:l=='88'?'รวมมืออาชีพ':l])}</tr>`).join('')+
+   `<tr class="tot"><td>${$('fpv').value||$('floc').value?'รวมที่เลือก':'รวมทั้งหมด'}</td><td class="n">${fmt(T.t)}</td><td class="n">${fmt(T.cut)}</td><td class="n">${fmt(T.t-T.cut)} / ${fmt(T.t?(T.t-T.cut)/T.t*100:0)}%</td><td class="n">${T.ton?fmt(T.ton):'–'}</td><td class="n">${MILLT&&!$('fpv').value&&!$('floc').value?fmt(MILLT.tg):''}</td><td class="n">${MILLT&&!$('fpv').value&&!$('floc').value?fmt(MILLT.ca/MILLT.tg*100,1)+'%':''}</td></tr>`;
+  const m=new Map(rows);for(const c of calls){const o=m.get(c.l);c.t.getElement()?.style.setProperty('--c',locCol[c.l]);c.t.setContent(o?`<b>เขต ${esc(c.l)}</b>${fmt(o.cut/o.t*100)}%`:`<b>เขต ${esc(c.l)}</b>`);c.t.setOpacity($('ld').checked?(o?1:.35):0)}
+}
+function renderSide(){
+  const rows=byLoc(),T=rows.reduce((a,[,o])=>a+o.t,0);
+  $('side').innerHTML=`<table><thead><tr><th>เขต</th><th class="n">ไร่</th><th class="n">สัดส่วน</th></tr></thead><tbody>${rows.map(([l,o])=>`<tr><td><span class="sw" style="--c:${locCol[l]}"></span>เขต ${esc(l)}</td><td class="n">${fmt(o.t)}</td><td class="n">${fmt(o.t/T*100,1)}%</td></tr>`).join('')}<tr class="tot"><td>รวม</td><td class="n">${fmt(T)}</td><td class="n">100%</td></tr></tbody></table>
+  <div class="legend" style="margin-top:10px">${Object.keys(SL).map(k=>`<span><span class="sw" style="--c:${COL[k]}"></span>${SL[k]}</span>`).join('')}</div>`;
+}
+function renderCharts(){
+  const rows=byLoc(),mx=Math.max(1,...rows.map(([,o])=>o.t));
+  $('c1').innerHTML=rows.map(([l,o])=>`<div class="hb"><span>เขต ${esc(l)}</span><span class="t" title="${fmt(o.t)} ไร่">${['cut','doing','issue'].map(k=>`<i style="width:${o[k]/mx*100}%;background:${COL[k]}"></i>`).join('')}<i style="width:${(o.todo)/mx*100}%;background:color-mix(in srgb,${COL.todo} 35%,transparent)"></i></span><em>${fmt(o.cut)}</em></div>`).join('')+'<p class="note">แท่งเต็ม = พื้นที่ปลูก · ส่วนสีชมพู = ตัดแล้ว</p>';
+  drawDonut();drawLine();
+}
+function drawDonut(){
+  const s=$('c2').querySelector('svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const o=agg(P.filter(inScope));
+  const parts=[['cut',o.cut],['doing',o.doing],['issue',o.issue],['todo',o.todo]].filter(x=>x[1]>0),R=Math.min(W,H)/2-6,r=R*.62,cx=W/2,cy=H/2;let a=-Math.PI/2,h='';
+  for(const [k,v] of parts){const da=v/o.t*Math.PI*2,a2=a+da,lg=da>Math.PI?1:0,p=(rr,an)=>`${cx+rr*Math.cos(an)} ${cy+rr*Math.sin(an)}`;
+    h+=da>=Math.PI*2-1e-6?`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${COL[k]}" stroke-width="${R-r}"/>`:`<path d="M${p(R,a)} A${R} ${R} 0 ${lg} 1 ${p(R,a2)} L${p(r,a2)} A${r} ${r} 0 ${lg} 0 ${p(r,a)}Z" fill="${COL[k]}"/>`;a=a2}
+  const pc=o.t?o.cut/o.t*100:0;
+  h+=`<text x="${cx}" y="${cy-2}" text-anchor="middle" font-family="Prompt" font-weight="700" font-size="22" fill="${css('ink')}">${fmt(pc,1)}%</text><text x="${cx}" y="${cy+18}" text-anchor="middle" font-size="12" fill="${css('mute')}">ตัดแล้ว</text>`;
+  s.innerHTML=h;$('c2l').innerHTML=parts.map(([k,v])=>`<span><span class="sw" style="--c:${COL[k]}"></span>${SL[k]} ${fmt(v/o.t*100,1)}%</span>`).join('');
+}
+function drawLine(){
+  const s=$('c3').querySelector('svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const m=new Map();for(const p of P.filter(inScope)){const x=st(p);if(x.s==='cut'&&x.d)m.set(x.d,(m.get(x.d)||0)+p.rai)}
+  const ds=[...m.keys()].sort();if(!ds.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="${css('mute')}" font-size="13">ยังไม่มีแปลงที่มีวันตัด</text>`;return}
+  let c=0;const pts=ds.map(d=>[d,c+=m.get(d)]);const end=$('asof').value||today();if(end>ds[ds.length-1])pts.push([end,c]);
+  const t=d=>new Date(d+'T00:00').getTime(),t0=t(pts[0][0]),t1=Math.max(t(pts[pts.length-1][0]),t0+864e5),L0=46,B=H-24,Y=v=>B-(v/c)*(B-10),X=d=>L0+(t(d)-t0)/(t1-t0)*(W-L0-10);
+  let h='';for(const f of [0,.5,1]){const y=Y(c*f);h+=`<line x1="${L0}" x2="${W-10}" y1="${y}" y2="${y}" stroke="${css('line')}"/><text x="${L0-6}" y="${y+4}" text-anchor="end" font-size="11" fill="${css('mute')}">${fmt(c*f/1000,1)}k</text>`}
+  h+=`<path d="M${pts.map(([d,v])=>X(d)+' '+Y(v)).join(' L')}" fill="none" stroke="${COL.cut}" stroke-width="2.5"/>`;
+  h+=`<path d="M${X(pts[0][0])} ${B} L${pts.map(([d,v])=>X(d)+' '+Y(v)).join(' L')} L${X(pts[pts.length-1][0])} ${B}Z" fill="${COL.cut}" opacity=".12"/>`;
+  h+=`<text x="${L0}" y="${H-6}" font-size="11" fill="${css('mute')}">${thd(pts[0][0])}</text><text x="${W-10}" y="${H-6}" text-anchor="end" font-size="11" fill="${css('mute')}">${thd(pts[pts.length-1][0])}</text>`;
+  s.innerHTML=h;
+}
+const ro=new ResizeObserver(()=>{if(P.length){drawDonut();drawLine()}});ro.observe($('c2'));ro.observe($('c3'));
+
+function renderZones(){if(!$('zones'))return;
+  const z=new Map();for(const p of P.filter(inScope)){const s=st(p).s;const o=z.get(p.z)||{t:0,cut:0,doing:0,issue:0};o.t+=p.rai;if(s!=='todo')o[s]+=p.rai;z.set(p.z,o)}
+  $('zones').innerHTML=[...z].sort((a,b)=>a[0]-b[0]).map(([k,o])=>`<button class="zb" data-z="${esc(k)}"><span>เขต ${esc(k)}</span><span class="t">${['cut','doing','issue'].map(s=>`<i style="width:${o[s]/o.t*100}%;background:${COL[s]}"></i>`).join('')}</span><em>${fmt(o.cut/o.t*100)}%</em></button>`).join('');
+}
+$('zones')?.addEventListener('click',e=>{const b=e.target.closest('.zb');if(!b)return;const ls=P.filter(p=>p.z==b.dataset.z&&inScope(p)).map(p=>layers.get(String(p.id))).filter(Boolean);if(ls.length)map.fitBounds(L.featureGroup(ls).getBounds());$('map').scrollIntoView({block:'center'})});
+
+function filtered(){const q=$('fq').value.trim().toLowerCase(),s=$('fs').value;
+  const ct=$('fct').value,cm=$('fcm').value,sa=$('fsat').value,saOk=p=>!sa||(sa==='CLOSE'?!!p.fu:sa==='MIS'?mis(p):sa==='NA'?(p.ss==='UNKNOWN'||p.ss==='NO_DATA'||!p.ss):p.ss===sa);
+  return P.filter(p=>inScope(p)&&saOk(p)&&(!s||st(p).s===s)&&(!ct||(st(p).ct||'-')===ct)&&(!cm||(st(p).cm||'-')===cm)&&(!q||[p.id,p.fid,p.q,p.fm,p.vil,p.sb,p.per].some(v=>String(v).toLowerCase().includes(q))))}
+function renderTable(){
+  const f=filtered(),pages=Math.max(1,Math.ceil(f.length/PS));page=Math.min(page,pages-1);
+  const sm={};for(const p of f){const s=st(p);if(s.ct)sm[s.ct]=(sm[s.ct]||0)+p.rai;if(s.cm)sm[s.cm]=(sm[s.cm]||0)+p.rai}
+  $('cnt').textContent=`พบ ${fmt(f.length)} แปลง · ${fmt(f.reduce((a,p)=>a+p.rai,0))} ไร่`+(Object.keys(sm).length?' · '+['ตัดสด','อ้อยไฟไหม้','คนตัด','รถตัด'].filter(k=>sm[k]).map(k=>`${k} ${fmt(sm[k])} ไร่`).join(' · '):'');
+  $('tb').innerHTML=f.slice(page*PS,page*PS+PS).map(p=>{const s=st(p);return `<tr data-id="${esc(p.id)}"><td>${esc(p.id)}</td><td>${esc(p.q)}</td><td>${esc(p.fm)}</td><td>${esc(p.loc)}</td><td>${esc(p.z)}</td><td>${esc(p.ty)}</td><td class="n">${fmt(p.rai,2)}</td><td><span class="pill" style="--c:${COL[s.s]}">${SL[s.s]}</span></td><td>${esc(thd(s.d))}</td><td>${s.ct?`<span class="pill" style="--c:${s.ct==='อ้อยไฟไหม้'?'#d4343f':'#2f9e44'}">${esc(s.ct)}</span>`:''}</td><td>${esc(s.cm)}</td><td>${p.ss?`<span class="pill" style="--c:${SCOL[p.ss]}">${SSL[p.ss]}${p.sp!=null&&p.ss!=='UNHARVESTED'&&p.ss!=='NO_DATA'?' '+fmt(p.sp,0)+'%':''}</span>${mis(p)?' <b style="color:#c92a2a" title="ไม่ตรงกับรายงานชั่ง/บันทึก">!</b>':''}`:''}</td></tr>`}).join('')||'<tr><td colspan="12">ไม่พบแปลงที่ตรงกับตัวกรอง</td></tr>';
+  $('pg').textContent=`หน้า ${page+1} / ${pages}`;$('pv').disabled=page===0;$('nx').disabled=page>=pages-1;
+}
+['fq','fs','fct','fcm','fsat'].forEach(i=>$(i).addEventListener('input',()=>{page=0;renderTable()}));
+$('fpv').addEventListener('change',()=>{fillLoc();scope()});$('floc').addEventListener('change',scope);$('asof').addEventListener('change',()=>{if(P.length)renderAll()});
+function scope(){page=0;renderAll();const ls=P.filter(inScope).map(p=>layers.get(String(p.id))).filter(Boolean);if(ls.length)map.fitBounds(L.featureGroup(ls).getBounds(),{padding:[10,10]})}
+$('pv').onclick=()=>{page--;renderTable()};$('nx').onclick=()=>{page++;renderTable()};
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr)pick(tr.dataset.id,true)});
+
+function pick(id,zoom){
+  const p=byId.get(String(id));if(!p)return;const old=sel;sel=String(id);if(old)restyleOne(old);
+  const l=layers.get(sel);if(l){l.setStyle({weight:3,color:'#ffd84a',opacity:1});l.bringToFront();if(zoom){map.fitBounds(l.getBounds(),{maxZoom:16})}}
+  if(zoom)$('map').scrollIntoView({block:'center'});renderPanel();
+}
+function restyleOne(id){const l=layers.get(id);if(!l)return;l.setStyle({weight:.5,color:'#1d2a1a'});restyle()}
+function renderPanel(){
+  const p=byId.get(sel);if(!p)return;const s=st(p);
+  $('side').innerHTML=`<div class="ed"><button class="btn g" id="bk" style="min-height:36px;padding:0 10px;font-size:14px">← สรุปรายเขต</button>
+  <h3 style="margin:8px 0 0;font-size:17px">แปลง ${esc(p.id)} · โควตา ${esc(p.q)}</h3>
+  <dl class="dl"><dt>ชาวไร่</dt><dd>${esc(p.fm)||'-'}</dd><dt>F_ID</dt><dd>${esc(p.fid)}</dd><dt>แขวง/เมือง</dt><dd>${esc(p.pv)} / ${esc(p.loc)}</dd><dt>บ้าน</dt><dd>${esc(p.vil)||'-'}</dd><dt>เขต/ย่อย</dt><dd>${esc(p.z)} / ${esc(p.sz)}</dd>
+  <dt>พื้นที่</dt><dd>${fmt(p.rai,2)} ไร่</dd><dt>อ้อย</dt><dd>${esc(p.ty)} · ${esc(p.v)}</dd><dt>วันปลูก</dt><dd>${esc(thd(p.gr))||'-'}</dd><dt>ผลผลิตคาด</dt><dd>${fmt(p.yc||p.y,2)} ตัน/ไร่ ≈ ${fmt((p.yc||p.y)*p.rai)} ตัน${p.yc?' (Crop cut 2 ที่ 80%)':''}</dd>${p.wt!=null?`<dt>เข้าชั่ง 30/11–16/12</dt><dd>${fmt(p.wt,1)} ตัน · ตัดแล้ว ${fmt(p.wp,0)}% (${fmt(p.ca,2)} ไร่) · ${p.wd} วัน</dd>`:''}${p.rcp?`<dt>บิลรับอ้อย 30/11–16/12</dt><dd>${p.rcp.n} เที่ยว ${fmt(p.rcp.t,1)} ตัน · ${Object.entries(p.rcp.g).map(([k,v])=>esc(k)+' '+fmt(v,1)).join(', ')} · ${Object.entries(p.rcp.m).map(([k,v])=>esc(k)+' '+fmt(v,1)).join(', ')}</dd>`:''}${p.ss?`<dt>ดาวเทียม ${esc(p.sd||'')}</dt><dd><span class="pill" style="--c:${SCOL[p.ss]}">${SSL[p.ss]}</span> ${p.sp!=null?'ตัด '+fmt(p.sp,0)+'%':''}${p.sn!=null?' · NDVI '+fmt(p.sn,2):''}${p.sl?' · ยืนยันแล้ว':''}${p.src==='sat'?' · <b>ใช้เป็นสถานะตั้งต้น</b> (ยังไม่มีในรายงานชั่ง)':''}${mis(p)?' · <b style="color:#c92a2a">ไม่ตรงกับรายงานชั่ง/บันทึก</b>':''}${p.fu?` · <b style="color:#c92a2a">ตัดเสร็จแต่ยังไม่ปิดแปลงในระบบ (${p.fu==='A'?'ระบบยังเป็นกำลังตัด':'ไม่มีในรายงานชั่ง'})</b>`:''}</dd>`:''}${p.sdt!=null?`<dt>ตัดพันธุ์ (ฤดู 27/28)</dt><dd>${fmt(p.sdt,1)} ตัน · ${p.sdn} ใบนำส่ง${p.sdd?' · ล่าสุด '+esc(p.sdd):''}</dd>`:''}<dt>เกรด/การใช้</dt><dd>${esc(p.gd||'-')} · ${esc(p.use||'-')}</dd><dt>เขตย่อย</dt><dd>${esc(p.sb)} · ${esc(SZ[p.sb]?.n||p.per)}</dd></dl>
+  <div class="seg" role="group" aria-label="สถานะการตัด">${Object.keys(SL).map(k=>`<button type="button" data-s="${k}" aria-pressed="${s.s===k}" style="--c:${COL[k]}">${SL[k]}</button>`).join('')}</div>
+  <div class="seg" role="group" aria-label="ตัดสดหรือไฟไหม้" id="gct">${['ตัดสด','อ้อยไฟไหม้'].map(k=>`<button type="button" data-v="${k}" aria-pressed="${s.ct===k}" style="--c:${k==='ตัดสด'?'#2f9e44':'#d4343f'}">${k}</button>`).join('')}</div>
+  <div class="seg" role="group" aria-label="วิธีตัด" id="gcm">${['คนตัด','รถตัด'].map(k=>`<button type="button" data-v="${k}" aria-pressed="${s.cm===k}" style="--c:#14588f">${k}</button>`).join('')}</div>
+  <label for="pd">วันที่ตัด</label><input id="pd" type="date" value="${esc(s.d)}">
+  <label for="pt">ตันที่ส่งจริง (สะสม)</label><input id="pt" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(s.t??'')}">
+  <label for="pn">หมายเหตุ</label><textarea id="pn" rows="2">${esc(s.n)}</textarea>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn" id="sv">บันทึก</button><span class="note" id="sm" style="margin:0">${s.ver?'บันทึกล่าสุด '+esc(s.at?new Date(s.at).toLocaleString('th-TH'):''):'ค่าจากไฟล์ตั้งต้น'}</span></div></div>`;
+  let cur=s.s,ct=s.ct,cm=s.cm;
+  for(const [g,set] of [['gct',v=>ct=v],['gcm',v=>cm=v]])$(g).querySelectorAll('button').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';set(on?b.dataset.v:'');$(g).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',on&&x===b))});
+  $('side').querySelectorAll('.seg[aria-label="สถานะการตัด"] button').forEach(b=>b.onclick=()=>{cur=b.dataset.s;$('side').querySelectorAll('.seg[aria-label="สถานะการตัด"] button').forEach(x=>x.setAttribute('aria-pressed',x===b));if((cur==='cut'||cur==='doing')&&!$('pd').value)$('pd').value=today()});
+  $('sv').onclick=()=>save(p,()=>cur,()=>({ct,cm}));
+  $('bk').onclick=()=>{const o=sel;sel=null;restyleOne(o);renderSide()};
+}
+async function save(p,cur,ex){
+  const m=$('sm');if(!db){m.textContent='บันทึกไม่ได้: ต้องลงชื่อเข้าใช้ Claude และมีสิทธิ์แก้ไขหน้านี้';return}
+  const t=$('pt').value;const doc={s:cur(),d:$('pd').value||'',t:t===''?null:+t,n:$('pn').value.slice(0,500),...(ex?ex():{}),at:Date.now()};
+  m.textContent='กำลังบันทึก…';$('sv').disabled=true;
+  try{await db.doc('plots/'+p.id).set(doc);saved.set(String(p.id),doc);renderAll();const mm=$('sm');if(mm)mm.textContent='บันทึกแล้ว'}
+  catch(e){m.textContent='บันทึกไม่สำเร็จ ('+(e&&e.message||e)+') ลองใหม่อีกครั้ง';$('sv').disabled=false}
+}
+
+
+function route(){const ops=location.hash==='#operations',sf=location.hash==='#staff';document.body.classList.toggle('ops',ops);document.body.classList.toggle('staff',sf);$('t-sf').setAttribute('aria-current',sf?'page':'false');$('t-ov').toggleAttribute('aria-current',!ops);$('t-op').toggleAttribute('aria-current',ops);$('t-ov').setAttribute('aria-current',ops||sf?'false':'page');$('t-op').setAttribute('aria-current',ops?'page':'false');
+  const mw=$('mw');if(ops){$('opslot').appendChild(mw)}else{$('mapcard').insertBefore(mw,$('mapcard').querySelector('.note'))}
+  $('mapcard').style.display=ops?'none':'';$('grid').style.gridTemplateColumns=ops?'1fr':'';setTimeout(()=>map.invalidateSize(),0);if(P.length){renderOps();renderStaff()}}
+addEventListener('hashchange',route);
+$('asof2').value=$('asof').value;$('asof2').addEventListener('change',()=>{$('asof').value=$('asof2').value;if(P.length)renderAll()});
+$('asof').addEventListener('change',()=>{$('asof2').value=$('asof').value});
+['lb','lh','ld','lsat','lnd'].forEach(i=>$(i).addEventListener('change',e=>{if(i==='lsat'&&$('lsat').checked)$('lnd').checked=false;if(i==='lnd'&&$('lnd').checked)$('lsat').checked=false;restyle();$('satlg').innerHTML=$('lsat').checked?Object.keys(SCOL).map(k=>`<span><span class="sw" style="--c:${SCOL[k]}"></span>${SSL[k]}</span>`).join(''):$('lnd').checked?'<span>NDVI ต่ำ (ตัดแล้ว/ดินโล่ง)</span><span style="display:inline-block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,'+[.15,.35,.55,.75].map(ndc).join(',')+')"></span><span>NDVI สูง (อ้อยยืนต้น)</span>':'';for(const c of calls)c.t.setOpacity($('ld').checked?1:0);$('lyrnote').textContent=[['lb','Plot boundary'],['lh','Harvest status'],['ld','Zone labels'],['lsat','Satellite harvest 13/12'],['lnd','NDVI 13/12']].filter(([i])=>$(i).checked).map(x=>x[1]).join(', ')||'ไม่มีชั้นข้อมูล'}));
+function renderOps(){
+  const ps=P.filter(inScope),o={n:0,cut:0,doing:0,todo:0,issue:0,rc:0,ng:0};
+  for(const p of ps){const s=st(p).s;o.n++;o[s]++;o.rc+=cutA(p,st(p));if(!p.g.length)o.ng++}
+  $('coll').options[0].textContent=`Cutting2627 · ${fmt(P.length)} plots`;
+  const tile=(c,ic,a,b,e)=>`<div class="ot" style="--c:${c}"><i>${ic}</i><span>${a}</span><b>${b}</b><em>${e}</em></div>`;
+  $('otiles').innerHTML=tile('#3b6fd6','▦','Plots in scope',fmt(o.n),`${fmt(o.n?(o.n-o.todo)/o.n*100:0,1)}% มีสถานะการตัด`)+tile(COL.cut,'✓','Harvested',fmt(o.cut),'แปลงตัดแล้ว')+tile(COL.doing,'⟳','Harvesting',fmt(o.doing),'แปลงกำลังตัด')+tile(COL.todo,'Ⅱ','Unharvested',fmt(o.todo),'แปลงยังไม่ตัด')
+   +tile('#11743a','▣','Harvested area',`${fmt(o.rc)}<small>rai</small>`,`${fmt(o.cut)} plots confirmed harvested, season 2026-27`)+tile(COL.issue,'!','Needs attention',fmt(o.issue+o.ng),`มีปัญหา ${fmt(o.issue)} · ไม่มีรูปแปลง ${fmt(o.ng)}`);
+  {const SK=['HARVESTED','HARVESTING','UNHARVESTED','NA'],FK=['cut','doing','todo','issue'],M={};let sm=0,sr=0;
+   for(const p of ps){const a=SK.includes(p.ss)?p.ss:'NA',f=st(p).s,k=f+'|'+a;(M[k]=M[k]||{n:0,r:0});M[k].n++;M[k].r+=p.rai;if(mis(p)){sm++;sr+=p.rai}}
+   const SN={...SSL,NA:'ไม่ชัด/ไม่มีภาพ'};
+   $('cmph').innerHTML=`<tr><th>รายงานชั่ง/บันทึก ↓ · ดาวเทียม →</th>${SK.map(k=>`<th class="n">${SN[k]}</th>`).join('')}<th class="n">รวม</th></tr>`;
+   $('cmp').innerHTML=FK.filter(f=>SK.some(a=>M[f+'|'+a])).map(f=>`<tr><td><span class="pill" style="--c:${COL[f]}">${SL[f]}</span></td>${SK.map(a=>{const m=M[f+'|'+a],bad=((f==='cut'||f==='doing')&&a==='UNHARVESTED')||(f==='todo'&&(a==='HARVESTED'||a==='HARVESTING')),ok=(f==='cut'&&a==='HARVESTED')||(f==='doing'&&a==='HARVESTING')||(f==='todo'&&a==='UNHARVESTED');return `<td class="n" data-f="${f}" data-a="${a}" style="${m&&bad?'background:#fde8e8;color:#c92a2a;font-weight:600':m&&ok?'background:#eaf6ec':''}">${m?fmt(m.n)+'<span class="sub">'+fmt(m.r)+' ไร่</span>':'–'}</td>`}).join('')}<td class="n">${fmt(SK.reduce((t,a)=>t+(M[f+'|'+a]?.n||0),0))}</td></tr>`).join('');
+   o.sm=sm;o.sr=sr}
+  $('otiles').innerHTML+=`<div class="ot" style="--c:#c92a2a"><i>◎</i><span>ไม่ตรงดาวเทียม</span><b>${fmt(o.sm)}</b><em>${fmt(o.sr)} ไร่ · ภาพ 8–13/12</em></div>`;
+  {const fz=new Map(),fs=new Map(),add=(m,k,p,x)=>{const o=m.get(k)||{k,...x,A:0,B:0,r:0};m.set(k,o);o[p.fu]++;o.r+=p.rai};
+   for(const p of ps)if(p.fu&&st(p).s!=='issue'&&!saved.get(String(p.id))?.ver){add(fz,p.z,p,{});add(fs,p.sb,p,{z:p.z})}
+   const tr=(o,a)=>`<td class="n">${fmt(o.A)}</td><td class="n">${fmt(o.B)}</td><td class="n"><b>${fmt(o.A+o.B)}</b></td><td class="n">${fmt(o.r)}</td>`;
+   const Z=[...fz.values()].sort((a,b)=>a.k-b.k),T=Z.reduce((t,o)=>({A:t.A+o.A,B:t.B+o.B,r:t.r+o.r}),{A:0,B:0,r:0});
+   $('clz').innerHTML=Z.map(o=>`<tr data-z="${esc(o.k)}"><td>เขต ${esc(o.k)}</td>${tr(o)}</tr>`).join('')+`<tr class="tot"><td>รวม</td>${tr(T)}</tr>`;
+   $('cls').innerHTML=[...fs.values()].sort((a,b)=>(b.A+b.B)-(a.A+a.B)||a.k.localeCompare(b.k)).map(o=>`<tr data-q="${esc(o.k)}"><td>${esc(o.z)}</td><td>${esc(o.k)}<span class="sub">${esc(who(o.k))}</span></td>${tr(o)}</tr>`).join('');o.fu=T}
+  let last='';for(const p of ps){const s=st(p);if(s.s==='cut'&&s.d>last)last=s.d}$('lastcut').textContent=last?thd(last):'ยังไม่มีผล Harvest';
+  const rec=[...saved].map(([id,d])=>[byId.get(id),d]).filter(([p])=>p&&inScope(p)).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,12);
+  $('act').innerHTML=rec.length?rec.map(([p,d])=>`<li data-id="${esc(p.id)}"><span><b>แปลง ${esc(p.id)}</b> · โควตา ${esc(p.q)} · ${esc(p.loc)} — <span class="pill" style="--c:${COL[d.s]||COL.todo}">${SL[d.s]||esc(d.s)}</span>${d.n?' · '+esc(d.n):''}</span><span class="note" style="margin:0">${d.at?esc(new Date(d.at).toLocaleString('th-TH')):''}</span></li>`).join(''):'<li style="cursor:default">ยังไม่มีบันทึกจากภาคสนาม คลิกแปลงบนแผนที่เพื่อเริ่มบันทึก</li>';
+}
+$('cmp').addEventListener('click',e=>{const td=e.target.closest('td[data-a]');if(!td)return;$('fsat').value=td.dataset.a;$('fs').value=td.dataset.f;$('fq').value='';$('fct').value=$('fcm').value='';page=0;location.hash='overview';setTimeout(()=>{renderTable();$('tb').closest('section').scrollIntoView()},50)});
+const goClose=(z,q)=>{$('fsat').value='CLOSE';$('fs').value='';$('fct').value=$('fcm').value='';$('fq').value=q||'';if(z!=null){$('floc').value=z}page=0;location.hash='overview';setTimeout(()=>{renderAll();$('tb').closest('section').scrollIntoView()},50)};
+$('clz').addEventListener('click',e=>{const t=e.target.closest('tr[data-z]');if(t)goClose(t.dataset.z)});
+$('cls').addEventListener('click',e=>{const t=e.target.closest('tr[data-q]');if(t)goClose(null,t.dataset.q)});
+$('act').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(li)pick(li.dataset.id,true)});
+let MILLZ={},MILLT=null;
+fetch('seed.json').then(r=>r.json()).then(J=>{const Z=Object.entries(J.zones),S=k=>Z.reduce((t,[,v])=>t+v[k],0),row=(k,v,c)=>`<tr${c?' class="tot"':''}><td>${c?'รวมทั้งหมด':'เขต '+esc(k)}</td><td class="n">${fmt(v.n)}</td><td class="n">${fmt(v.rai)}</td><td class="n">${fmt(v.t)}</td><td class="n">${v.rai?fmt(v.t/v.rai,2):'–'}</td><td class="n">${fmt(v.m)}</td><td class="n">${fmt(v.todo)}</td><td class="n">${fmt(v.todor)}</td></tr>`;
+  const T={};['n','rai','t','m','mt','todo','todor'].forEach(k=>T[k]=S(k));$('sdate').textContent='ส่งพันธุ์ถึง 16/12/2026';
+  $('sk').innerHTML=[['แปลงตัดพันธุ์',fmt(T.n)+' แปลง',fmt(T.rai)+' ไร่'],['ตันพันธุ์',fmt(T.t)+' ตัน',`${J.rows.toLocaleString()} ใบนำส่ง`],['ยังไม่ตัดในระบบ',fmt(T.todo)+' แปลง',fmt(T.todor)+' ไร่ ควรตามปิดแปลง']].map(([a,b,c])=>`<span><b>${a}</b> ${b} <em style="font-style:normal;color:var(--mute)">${c}</em></span>`).join('');
+  $('sdt').innerHTML=Z.map(([k,v])=>row(k,v)).join('')+row('',T,1);
+  $('sdn').textContent=`ที่มา: ${J.file} ชีต แปลงตัดพันธุ์ · ตันพันธุ์ = จำนวนตัน (ส่งให้แปลงปลูก) · จับคู่หมายเลขแปลงตัดกับ F_ID ในแผนที่ได้ ${fmt(T.m)} แปลง อีก ${fmt(T.n-T.m)} แปลง (${fmt(J.unmatched.reduce((t,u)=>t+u.rai,0))} ไร่) ไม่พบในแผนที่ฤดู 26/27 · แปลงตัดพันธุ์ไม่เข้าหีบ จึงไม่อยู่ในรายงานชั่ง ถ้าตัดพันธุ์เสร็จแล้วควรปิดแปลงในระบบ`}).catch(()=>{});
+fetch('mill.json').then(r=>r.json()).then(J=>{MILLZ=Object.fromEntries(J.rows.map(r=>[r.z,r]));MILLT=J.tot;if(P.length)renderRep();const f=v=>v?fmt(v,v<100?2:0):'–',T=J.tot,d=J.date.split('-');$('mdate').textContent=`ณ ${+d[2]}/${+d[1]}/${d[0]}`;
+  $('mk').innerHTML=[['เข้าหีบสะสม',fmt(T.ca)+' ตัน',`${fmt(T.ca/T.tg*100,1)}% ของเป้า ${fmt(T.tg)} ตัน`],['วันนี้',fmt(T.da)+' ตัน',''],['อ้อยไฟไหม้สะสม',fmt(T.bc,2)+' ตัน',fmt(T.bc/T.ca*100,1)+'%'],['คนตัด / รถตัด',`${fmt(T.mc)} / ${fmt(T.rc)} ตัน`,`${fmt(T.mc/T.ca*100,0)}% / ${fmt(T.rc/T.ca*100,0)}%`]].map(([a,b,c])=>`<span><b style="color:var(--navy,#0b3a63)">${a}</b> ${b} <em style="font-style:normal;color:var(--mute)">${c}</em></span>`).join('');
+  let g='';$('mt').innerHTML=J.rows.map(r=>{const h=r.g!==g?r.g:'';g=r.g;return `<tr><td>${esc(h)}</td><td>${esc(r.z)}</td><td class="n">${fmt(r.tg)}</td><td class="n">${f(r.da)}</td><td class="n">${f(r.ca)}</td><td class="n">${fmt(r.ca/r.tg*100,1)}%<span class="pbar"><i style="width:${Math.min(100,r.ca/r.tg*100)}%"></i></span></td><td class="n"${r.bc?' style="color:#c92a2a;font-weight:600"':''}>${f(r.bc)}</td><td class="n">${f(r.mc)}</td><td class="n">${f(r.rc)}</td><td class="n">${f(r.lh)}</td><td class="n">${f(r.lc)}</td></tr>`}).join('')+
+   `<tr class="tot"><td colspan="2">รวมทั้งหมด</td><td class="n">${fmt(T.tg)}</td><td class="n">${fmt(T.da,2)}</td><td class="n">${fmt(T.ca,2)}</td><td class="n">${fmt(T.ca/T.tg*100,2)}%</td><td class="n">${fmt(T.bc,2)}</td><td class="n">${fmt(T.mc,2)}</td><td class="n">${fmt(T.rc,2)}</td><td class="n">${fmt(T.lh,2)}</td><td class="n">${fmt(T.lc,2)}</td></tr>`;
+  $('mst').textContent=`ที่มา: รายงานปริมาณอ้อยเข้าหีบปี 2026/27 ของโรงงาน · เขตในตารางนี้เป็นเขตตามโรงงาน (ไร่บริษัท/ไร่ส่งเสริม CF) ไม่ใช่เขต GIS ด้านบน · อ้อยสถานีขนถ่ายสะสม ${fmt(T.stc,2)} ตัน รวมอยู่ในยอดแล้ว (${J.st.map(x=>x.n+' '+fmt(x.ca)).join(', ')})`}).catch(()=>{});
+let names=new Map(),sk='pc',sd=-1,SZ={};fetch('sz.json').then(r=>r.json()).then(j=>{SZ=j;if(P.length)renderAll()}).catch(()=>{});
+const who=sb=>names.get(sb)||SZ[sb]?.n||'';
+$('asof3').value=$('asof').value;$('asof3').addEventListener('change',()=>{$('asof').value=$('asof2').value=$('asof3').value;if(P.length)renderAll()});
+$('asof').addEventListener('change',()=>{$('asof3').value=$('asof').value});
+$('sfz').addEventListener('change',renderStaff);
+let sfEnd='';
+function sfAgg(ps){const asof=sfEnd||$('asof').value||today(),d0=new Date(asof+'T00:00');d0.setDate(d0.getDate()-6);const from=iso(d0);
+  const o={n:0,t:0,cut:0,w:0,ton:0,issue:0,sbs:new Set(),pers:new Set(),ya:0,yr:0,at:0,ar:0,af:0,ty:{}};
+  for(const p of ps){const s=st(p);o.n++;o.t+=p.rai;o.sbs.add(p.sb);o.pers.add(p.per);if(p.yc){o.ya+=p.yc*p.rai;o.yr+=p.rai}if(s.s==='issue')o.issue++;o.cut+=cutA(p,s);if(s.s!=='todo'&&s.t!==''&&s.t!=null)o.ton+=+s.t;if(s.s==='cut'&&s.d>=from&&s.d<=asof)o.w+=p.rai;const a=cutA(p,s);if(s.s!=='todo'&&s.t!==''&&s.t!=null&&+s.t>0&&a>0){const y=o.ty[p.ty]||(o.ty[p.ty]={t:0,r:0});o.at+=+s.t;o.ar+=a;o.af+=a*(p.yc||p.y);y.t+=+s.t;y.r+=a}}
+  o.yc=o.yr?o.ya/o.yr:0;o.ya=o.ar?o.at/o.ar:0;o.yf=o.ar?o.af/o.ar:0;o.yd=o.yf&&o.ya?(o.ya/o.yf-1)*100:-1e9;o.yP=o.ty['ปลายฝน']?.r?o.ty['ปลายฝน'].t/o.ty['ปลายฝน'].r:0;o.yT=o.ty['ตอ']?.r?o.ty['ตอ'].t/o.ty['ตอ'].r:0;o.pc=o.t?o.cut/o.t*100:0;o.pace=o.w/7;o.days=o.pace>0?(o.t-o.cut)/o.pace:Infinity;return o}
+function renderStaff(){
+  if(!P.length)return;
+  if($('sfz').options.length<2)$('sfz').innerHTML+=[...new Set(P.map(p=>p.z))].sort((a,b)=>a-b).map(z=>`<option value="${esc(z)}">เขต ${esc(z)}</option>`).join('');
+  {const a=$('asof').value||today();let m='';for(const p of P){const s=st(p);if(s.s==='cut'&&s.d&&s.d<=a&&s.d>m)m=s.d}sfEnd=m||a}
+  const zf=$('sfz').value,ps=P.filter(p=>!zf||p.z===zf);
+  const by=(k)=>{const m=new Map();for(const p of ps){const key=p[k]||'-';if(!m.has(key))m.set(key,[]);m.get(key).push(p)}return m};
+  const staff=[...by('sb')].map(([k,v])=>({sb:k,z:v[0].z,per:who(k)||k,code:[...new Set(v.map(p=>p.per))].join(', '),cc:SZ[k]?.cc||0,...sfAgg(v)}));
+  const T=sfAgg(ps),act=staff.filter(s=>s.w>0).length;
+  $('sfk').innerHTML=[['พนักงาน/เขตย่อย',fmt(staff.length),'คน',`มีงานตัดใน 7 วัน ${fmt(act)} คน`],['ตัดแล้ว',fmt(T.cut),'ไร่',`${fmt(T.pc,1)}% ของ ${fmt(T.t)} ไร่`],['ตัด 7 วันล่าสุด',fmt(T.w),'ไร่',`ถึง ${thd(sfEnd)} · เฉลี่ย ${fmt(T.pace,1)} ไร่/วัน`],['คาดว่าจะเสร็จใน',isFinite(T.days)?fmt(T.days):'–','วัน','ที่อัตราการตัด 7 วันล่าสุด']]
+    .map(([a,b,u,e])=>`<div class="kv" style="grid-template-columns:1fr"><span>${a}</span><b>${b}<small>${u}</small></b><em>${e}</em></div>`).join('');
+  const key=s=>s[sk];
+  staff.sort((a,b)=>{const x=key(a),y=key(b);return (x>y?1:x<y?-1:0)*sd});
+  $('sft').innerHTML=staff.map(s=>`<tr data-q="${esc(s.sb)}"><td><button class="nm" data-per="${esc(s.sb)}" title="แก้ชื่อพนักงาน">${esc(s.per)}</button><span class="sub">${esc(s.code)}</span></td><td>${esc(s.sb)}<span class="sub">เขต ${esc(s.z)}</span></td><td class="n">${fmt(s.n)}</td><td class="n">${fmt(s.t)}</td><td class="n">${fmt(s.cut)}</td><td class="n">${fmt(s.pc,1)}%<span class="pbar"><i style="width:${Math.min(100,s.pc)}%"></i></span></td><td class="n">${fmt(s.w)}</td><td class="n">${fmt(s.pace,1)}</td><td class="n">${isFinite(s.days)?fmt(s.days):'–'}</td><td class="n">${s.ton?fmt(s.ton):'–'}</td><td class="n">${s.issue||''}</td><td class="n">${s.cc||''}</td><td class="n">${s.yc?fmt(s.yc,2):'–'}</td><td class="n"><b style="color:${ycol(s.ya,s.yf)}">${s.ya?fmt(s.ya,2):'–'}</b></td><td class="n" style="color:${ycol(s.ya,s.yf)}">${s.ya&&s.yf?(s.yd>=0?'+':'')+fmt(s.yd,0)+'%':'–'}</td><td class="n">${s.yP?fmt(s.yP,2):'–'}</td><td class="n">${s.yT?fmt(s.yT,2):'–'}</td></tr>`).join('');
+  renderYield(ps);
+  const sbs=[...by('sb')].map(([k,v])=>({sb:k,z:v[0].z,...sfAgg(v)})).sort((a,b)=>(a.z-b.z)||(a.sb>b.sb?1:-1));
+  $('sbt').innerHTML=sbs.map(s=>`<tr data-q="${esc(s.sb)}"><td>${esc(s.z)}</td><td>${esc(s.sb)}</td><td>${esc(who(s.sb)||[...s.pers].join(', '))}</td><td class="n">${fmt(s.n)}</td><td class="n">${fmt(s.t)}</td><td class="n">${fmt(s.cut)}</td><td class="n">${fmt(s.t-s.cut)}</td><td class="n">${fmt(s.pc,1)}%<span class="pbar"><i style="width:${Math.min(100,s.pc)}%"></i></span></td><td class="n">${s.ton?fmt(s.ton):'–'}</td></tr>`).join('')+
+   `<tr class="tot"><td colspan="3">รวม</td><td class="n">${fmt(T.n)}</td><td class="n">${fmt(T.t)}</td><td class="n">${fmt(T.cut)}</td><td class="n">${fmt(T.t-T.cut)}</td><td class="n">${fmt(T.pc,1)}%</td><td class="n">${T.ton?fmt(T.ton):'–'}</td></tr>`;
+}
+function ycol(a,f){return !a||!f?'inherit':a<f*0.85?'#c92a2a':a>f*1.05?'#2f9e44':'inherit'}
+function renderYield(ps){
+  const G=new Map(),add=(k,p,s,a)=>{const g=G.get(k)||{k,n:0,r:0,t:0,f:0,R:0,F:0};G.set(k,g);if(a){g.n++;g.r+=a;g.t+=+s.t;g.f+=a*(p.yc||p.y)}return g};
+  const FM=new Map();
+  for(const p of ps){const s=st(p),a=cutA(p,s),ok=s.s!=='todo'&&s.t!==''&&s.t!=null&&+s.t>0&&a>0;
+    for(const k of ['อ้อย'+p.ty,'รวมทุกประเภท',...(s.cm?['อ้อย'+p.ty+' · '+s.cm]:[])]){const g=add(k,p,s,ok?a:0);if(!k.includes(' · ')){g.R+=p.rai;g.F+=p.rai*(p.yc||p.y)}}
+    if(ok){const k=(p.fm||'-')+'|'+p.sb;const m=FM.get(k)||{fm:p.fm||'-',sb:p.sb,tys:new Set(),r:0,t:0,f:0};FM.set(k,m);m.tys.add(p.ty);m.r+=a;m.t+=+s.t;m.f+=a*(p.yc||p.y)}}
+  const ord=['อ้อยปลายฝน','อ้อยปลายฝน · คนตัด','อ้อยปลายฝน · รถตัด','อ้อยตอ','อ้อยตอ · คนตัด','อ้อยตอ · รถตัด','รวมทุกประเภท'];
+  $('yty').innerHTML=ord.filter(k=>G.has(k)).map(k=>{const g=G.get(k),ya=g.r?g.t/g.r:0,yf=g.r?g.f/g.r:0;return `<tr${k==='รวมทุกประเภท'?' class="tot"':''}><td${k.includes(' · ')?' style="padding-left:26px;color:var(--mut,#5b6b7b)"':' style="font-weight:600"'}>${esc(k.includes(' · ')?'↳ '+k.split(' · ')[1]:k)}</td><td class="n">${fmt(g.n)}</td><td class="n">${fmt(g.r)}</td><td class="n">${fmt(g.t)}</td><td class="n"><b style="color:${ycol(ya,yf)}">${ya?fmt(ya,2):'–'}</b></td><td class="n">${yf?fmt(yf,2):'–'}</td><td class="n" style="color:${ycol(ya,yf)}">${ya&&yf?(ya>=yf?'+':'')+fmt((ya/yf-1)*100,0)+'%':'–'}</td><td class="n">${g.R?fmt(g.F/g.R,2):'–'}</td></tr>`}).join('');
+  const fl=[...FM.values()].filter(m=>m.r>=5).map(m=>({...m,ya:m.t/m.r,yf:m.f/m.r}));
+  const row=m=>`<tr data-q="${esc(m.fm)}"><td>${esc(m.fm)}</td><td>${esc(m.sb)}<span class="sub">${esc(who(m.sb))}</span></td><td>${esc([...m.tys].join(', '))}</td><td class="n">${fmt(m.r,1)}</td><td class="n"><b style="color:${ycol(m.ya,m.yf)}">${fmt(m.ya,2)}</b></td><td class="n">${fmt(m.yf,2)}</td></tr>`;
+  $('ylo').innerHTML=[...fl].sort((a,b)=>a.ya-b.ya).slice(0,10).map(row).join('')||'<tr><td colspan="6">ยังไม่มีข้อมูล</td></tr>';
+  $('yhi').innerHTML=[...fl].sort((a,b)=>b.ya-a.ya).slice(0,10).map(row).join('')||'<tr><td colspan="6">ยังไม่มีข้อมูล</td></tr>';
+}
+for(const id of ['ylo','yhi'])$(id).addEventListener('click',e=>{const tr=e.target.closest('tr[data-q]');if(tr)goPlots(tr.dataset.q)});
+document.querySelector('.sf thead').addEventListener('click',e=>{const th=e.target.closest('th.s');if(!th)return;if(sk===th.dataset.k)sd=-sd;else{sk=th.dataset.k;sd=th.dataset.k==='per'?1:-1}renderStaff()});
+function goPlots(q){$('fq').value=q;$('fs').value='';page=0;location.hash='overview';setTimeout(()=>{renderTable();$('tb').closest('section').scrollIntoView()},50)}
+$('sbt').addEventListener('click',e=>{const tr=e.target.closest('tr[data-q]');if(tr)goPlots(tr.dataset.q)});
+$('sft').addEventListener('click',async e=>{
+  const b=e.target.closest('button.nm');
+  if(b){e.stopPropagation();const per=b.dataset.per,td=b.parentElement;td.innerHTML=`<input value="${esc(who(per))}" placeholder="ชื่อพนักงาน" style="width:12em"> <button class="btn" style="min-height:36px;padding:0 10px">บันทึก</button>`;
+    const inp=td.querySelector('input');inp.focus();const go=async()=>{const v=inp.value.trim().slice(0,60);if(!db){td.append(' บันทึกไม่ได้: ต้องลงชื่อเข้าใช้');return}
+      try{await db.doc('staff/'+per).set({n:v,at:Date.now()});names.set(per,v);renderStaff()}catch(err){td.append(' บันทึกไม่สำเร็จ')}};
+    td.querySelector('button').onclick=go;inp.onkeydown=ev=>{if(ev.key==='Enter')go();if(ev.key==='Escape')renderStaff()};return}
+  if(e.target.closest('input,button'))return;
+  const tr=e.target.closest('tr[data-q]');if(tr)goPlots(tr.dataset.q)});
+route();
+load().catch(e=>{const l=$('load');if(l)l.textContent='โหลดข้อมูลแปลงไม่สำเร็จ: '+e.message});
+
+(async()=>{
+  try{db=await claude.use('db');if(db){
+    db.collection('plots').onSnapshot(snap=>{const seen=new Set();for(const d of snap.docs){seen.add(d.id);saved.set(d.id,d.data())}
+      if(!snap.metadata?.fromCache)for(const k of [...saved.keys()])if(!seen.has(k))saved.delete(k);
+      $('live').textContent=`ข้อมูลตั้งต้น 16 ธ.ค. 2026 + บันทึกภาคสนาม ${fmt(saved.size)} แปลง`;
+      if(db)$('svc').className='ok',$('svc').textContent='Field tracking active';if(P.length&&!document.activeElement?.closest('#side'))renderAll();else if(P.length){renderOps();renderStaff();restyle();renderKpi();renderRep();renderCharts();renderZones();renderTable()}
+    },e=>console.warn(e));
+    db.collection('staff').onSnapshot(snap=>{for(const d of snap.docs){const n=d.data().n;if(n)names.set(d.id,n);else names.delete(d.id)}if(P.length&&!document.activeElement?.closest('#sft'))renderStaff()},e=>console.warn(e))}}catch(e){console.warn(e)}
+  try{const dl=await claude.use('downloads');if(!dl)return;$('exp').hidden=false;
+    $('exp').onclick=async()=>{const rows=[['gis_id','F_ID','quota','farmer','province','district','zone','subzone','staff','rai','cane_type','variety','status','cut_date','tons_actual','fresh_or_burnt','hand_or_machine','note']];
+      for(const p of filtered()){const s=st(p);rows.push([p.id,p.fid,p.q,p.fm,p.pv,p.loc,p.z,p.sb,who(p.sb)||p.per,p.rai,p.ty,p.v,SL[s.s],s.d,s.t??'',s.ct,s.cm,s.n])}
+      const csv='﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
+      try{await dl.save({filename:'cut2627_'+today()+'.csv',data:new Blob([csv],{type:'text/csv'})})}catch(e){}}}catch(e){}
+})();
+}
+</script>
+</body>
+</html>

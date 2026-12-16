@@ -1,0 +1,688 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.cn-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.cn-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.cn-lede{margin:var(--cds-gap-sm) 0 0;color:var(--color-fg-muted);font-size:var(--cds-font-size-body);max-width:60em}
+.cn-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md)}
+.cn-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.cn-num{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;line-height:1.2}
+.cn-lab{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin-top:var(--cds-gap-xs)}
+.cn-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:var(--cds-gap-lg)}
+.cn-h{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.cn-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-md)}
+.cn-chart{position:relative;min-height:280px}
+.cn-chart svg{display:block;width:100%}
+.cn-chart .tick text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.cn-chart .tick line{stroke:var(--cds-chart-grid)}
+.cn-chart .domain{stroke:var(--cds-chart-axis)}
+.cn-vlab{fill:var(--color-fg);font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.cn-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-xs) var(--cds-pad-sm);font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:5}
+.cn-legend{display:flex;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--cds-text-secondary);margin-bottom:var(--cds-gap-sm);flex-wrap:wrap}
+.cn-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.cn-tablewrap{overflow-x:auto}
+.cn-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.cn-table th,.cn-table td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);text-align:left;white-space:nowrap}
+.cn-table th.n,.cn-table td.n{text-align:right}
+.cn-table th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.cn-bad{color:var(--color-bad)}
+.cn-row{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--cds-gap-md);flex-wrap:wrap}
+.cn-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+</style>
+<div class="cn-wrap" lang="th" data-read>
+  <header id="top">
+    <h1 class="cn-title">คาดการณ์อ้อยคงเหลือ</h1>
+    <p class="cn-lede">แปลงที่เปิดตัดแล้วยังมีอ้อยค้าง <b data-draw="lede-rem" data-source="summary" data-field="remaining" data-row="0" class="dash-skeleton"></b> ตัน ถ้าตัดได้วันละ <b data-draw="lede-plan" data-source="summary" data-field="plan" data-row="0" class="dash-skeleton"></b> ตันตามแผน (ตอนนี้ตัดจริงวันละ <b data-draw="lede-rate" data-source="summary" data-field="rate" data-row="0" class="dash-skeleton"></b> ตัน) และไม่เปิดแปลงใหม่ จะตัดหมดราว <b data-draw="lede-finish" data-source="summary" data-field="finish" data-row="0" class="dash-skeleton"></b> แต่ยังมีแปลงเปิดใหม่ทุกวัน ตัวเลขนี้จึงยังไม่ใช่วันปิดหีบทั้งฤดู</p>
+  </header>
+
+  <section class="cn-card" id="headline">
+    <h2 class="cn-h">อ้อยคงเหลือทั้งฤดูและวันปิดหีบ ณ สิ้นวัน 13 ธ.ค. 2026</h2>
+    <p class="cn-sub">อ้อยเข้าหีบสะสมตามรายงานโรงงาน 13 ธ.ค. <b data-draw="hl-rep" data-source="season" data-field="report_cum" data-row="0">—</b> ตัน หักแปลงทำพันธุ์ <b data-draw="hl-seed" data-source="season" data-field="seed_tons" data-row="0">—</b> ตัน · วันปิดหีบ = ตามแผนรายวันถึง 31 มี.ค. แล้วตัดต่อวันละ 8,000 ตันจนครบ Crop Cutting</p>
+    <div class="cn-tablewrap">
+      <table class="cn-table" data-source="cc_levels" data-row-key="level">
+        <thead><tr><th data-field="level">ใช้ Crop Cutting</th><th class="n" data-field="total">อ้อยเข้าหีบทั้งฤดู (ตัน)</th><th class="n" data-field="remaining">คงเหลือ (ตัน)</th><th class="n" data-field="left_after">เหลือเมื่อจบแผน 31 มี.ค.</th><th class="n" data-field="close">ปิดหีบ (แผนรายวัน + ต่อ 8,000)</th><th class="n" data-field="close_flat">ปิดหีบ (8,000 ตัน/วันทุกวัน)</th></tr></thead>
+        <tbody data-draw="hl-body" style="font-size:var(--cds-font-size-body)"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cn-card" id="target">
+    <h2 class="cn-h">เป้าหมายโรงงาน 850,000 ตัน เทียบเกิดจริง</h2>
+    <p class="cn-sub">เป้ารายวัน = แผนนำอ้อยเข้าหีบรายวัน × 850,000 ÷ 900,000 (คงรูปแบบของแผน) · จริง = อ้อยเข้าหีบที่โรงงานทั้งหมด รวมอ้อยสถานีและแปลงทำพันธุ์ · คาดการณ์ = จริงถึงวันที่ฐาน แล้วตัดตามแผนรายวัน</p>
+    <div class="cn-tiles" style="margin-bottom:var(--cds-gap-md)">
+      <div><div class="cn-num dash-skeleton" data-draw="tg-act" data-source="target_sum" data-field="actual" data-row="0"></div><div class="cn-lab">ตัน จริงสะสม (เป้าสะสม <span data-draw="tg-tcum" data-source="target_sum" data-field="tcum" data-row="0">—</span>)</div></div>
+      <div><div class="cn-num dash-skeleton" data-draw="tg-pct" data-source="target_sum" data-field="pct" data-row="0"></div><div class="cn-lab">ของเป้าสะสม (ทำได้ <span data-draw="tg-ps" data-source="target_sum" data-field="pct_season" data-row="0">—</span> ของเป้าทั้งฤดู)</div></div>
+      <div><div class="cn-num dash-skeleton" data-draw="tg-hit" data-source="target_sum" data-field="hit" data-row="0"></div><div class="cn-lab">ถึงเป้า 850,000 ถ้าตัดตามแผนรายวัน (8,000/วันทุกวัน: <span data-draw="tg-hit8" data-source="target_sum" data-field="hit8000" data-row="0">—</span>)</div></div>
+      <div><div class="cn-num dash-skeleton" data-draw="tg-f80" data-source="target_sum" data-field="f80" data-row="0"></div><div class="cn-lab">ตัน คาดทั้งฤดู CC2 80% (85%: <span data-draw="tg-f85" data-source="target_sum" data-field="f85" data-row="0">—</span>)</div></div>
+    </div>
+    <div class="cn-legend"><span><i class="cn-sw" data-c="1"></i>เป้าสะสม 850,000</span><span><i class="cn-sw" data-c="0"></i>จริงสะสม</span><span><i class="cn-sw" data-c="2"></i>คาดการณ์ (ตามแผนรายวัน)</span></div>
+    <div class="cn-chart dash-skeleton" data-draw="tg-chart" data-source="target_curve"></div>
+  </section>
+
+  <section class="cn-card" id="estcmp">
+    <h2 class="cn-h">เทียบแหล่งประเมิน: ABC ก.ค. 85% · เขต · AI · Non-Crop ครั้งที่ 1 · Cropcutting รอบ 2</h2>
+    <p class="cn-sub">เฉพาะแปลงอ้อยเข้าหีบ · ABC ก.ค. 2026 @85% = ทุกแปลง 944,007 หักแปลงตัดทำพันธุ์ 140,000 ตามไฟล์ = 804,007 ตัน (ต่ำกว่า CC2 85% 21% และต่ำกว่า CC2 80% 16%) · ABC ไม่แยกแปลงพันธุ์รายเขต ตารางรายเขตจึงเทียบ ABC ทุกแปลงกับ CC2 85% ทุกแปลง · AI = ฝ่าย AI ครั้งที่ 2.2 (4 ธ.ค., เฉพาะพื้นที่เข้าหีบ, ช่วง 95%: 764,991–951,370 · ช่วง 80%: 798,290–904,450) · Non-Crop ครั้งที่ 1 = ตันรวม70 (คอลัมน์ GV/GW) ไฟล์ Cutting ครั้งที่ 1 V5 เขตอัปเดท เฉพาะแปลงเข้าหีบ (ทั้งไฟล์ 908,511 ตัน รวมแปลงทำพันธุ์ 74,393) · ปิดหีบ = 13 ธ.ค. + (ตันรวม − ตัดแล้ว 82,153 ตามรายงานโรงงาน หักแปลงทำพันธุ์) ÷ 8,000 ตัน/วัน</p>
+    <div class="cn-chart dash-skeleton" data-draw="est-chart" data-source="est_tbl" style="min-height:220px"></div>
+    <div class="cn-tablewrap" style="margin-top:var(--cds-gap-md)">
+      <table class="cn-table" data-source="est_tbl" data-row-key="key">
+        <thead><tr><th data-field="src">แหล่งประเมิน</th><th class="n" data-field="area">พื้นที่ (ไร่)</th><th class="n" data-field="tons">ตันรวม</th><th class="n" data-field="yield">ตัน/ไร่</th><th class="n" data-field="vs_cc">เทียบ CC2 80%</th><th class="n" data-field="vs_target">เทียบเป้า 850,000</th><th class="n" data-field="rem">คงเหลือ (ตัน)</th><th class="n" data-field="close">ปิดหีบ (8,000/วัน)</th></tr></thead>
+        <tbody data-draw="est-body"></tbody>
+      </table>
+    </div>
+    <h3 class="cn-sub" style="margin-top:var(--cds-gap-lg)">รายเขต (AI 2.2 จากไฟล์ผลคาดการณ์รายแปลงของฝ่าย AI · พื้นที่ AI = gis_area ของ AI)</h3>
+    <div class="cn-tablewrap">
+      <table class="cn-table" data-source="est_zone_tbl" data-row-key="zone">
+        <thead><tr><th data-field="zone">เขต</th><th class="n" data-field="area">ไร่</th><th class="n" data-field="ez">เขตประเมิน</th><th class="n" data-field="ai">AI 2.2</th><th class="n" data-field="nc">Non-Crop 1</th><th class="n" data-field="cc80">CC2 80%</th><th class="n" data-field="cc85">CC2 85%</th><th class="n" data-field="ez_vs">เขต vs CC80</th><th class="n" data-field="ai_vs">AI vs CC80</th><th class="n" data-field="nc_vs">Non-Crop vs CC80</th><th class="n" data-field="rc">ตัดแล้ว</th><th class="n" data-field="abc">ABC ก.ค. 85% (ทุกแปลง)</th><th class="n" data-field="cc85_all">CC2 85% ทุกแปลง</th><th class="n" data-field="abc_vs">ABC vs CC85 ทุกแปลง</th></tr></thead>
+        <tbody data-draw="est-zone-body"></tbody>
+      </table>
+    </div>
+    <p class="cn-note">AI แยกชนิดอ้อย: ปลายฝน 667,067 ตัน (8.21 ตัน/ไร่) · ตอ 129,410 ตัน (3.96) · AI ครั้งที่ 1 = 893,865 และครั้งที่ 2 = 858,528 ตันนับทุกแปลง · ตัวแดง = ต่างจาก CC2 80% เกิน 20%</p>
+  </section>
+
+  <section class="cn-card" id="report">
+    <h2 class="cn-h">สรุปปริมาณอ้อยเข้าหีบ และคาดการณ์ผลผลิต (30/11/2026 - 13/12/2026)</h2>
+    <p class="cn-sub">ตามแบบรายงานของโรงงาน · เฉพาะแปลงเข้าหีบ: แปลงทำพันธุ์ 401 แปลง (8,140 ไร่, CC2 84,794 ตัน, เข้าหีบแล้ว 11,533 ตัน) แยกออก · พื้นที่และ Crop Cutting ครั้งที่ 2 (ตันรวม80) · อ้อยเข้าหีบรายแปลง = บิลรับอ้อย cane_receipt_14122026v2 ถึงต้นวัน 14 ธ.ค. · ยอดรวม = รายงานโรงงาน 93,724 ตัน ถึงสิ้นวัน 13 ธ.ค. หักแปลงทำพันธุ์ · แถวไม่พบแปลงติดลบเพราะบิลรายแปลงรวมต้นวัน 14 ธ.ค. ราว 2,600 ตัน · แปลงที่ไม่พบใน Cropcutting แสดงแยก · คงเหลือ = Crop Cutting − เข้าหีบแล้ว</p>
+    <div class="cn-tiles" style="margin-bottom:var(--cds-gap-lg)">
+      <div id="rf-in"><div class="cn-num dash-skeleton" data-draw="rf-in" data-source="rep_foot" data-field="received" data-row="0"></div><div class="cn-lab">ตัน ข้อมูลอ้อยเข้าหีบ</div></div>
+      <div id="rf-fc"><div class="cn-num dash-skeleton" data-draw="rf-fc" data-source="rep_foot" data-field="forecast" data-row="0"></div><div class="cn-lab">ตัน คาดการณ์อ้อยเข้าหีบ (Crop Cutting ครั้งที่ 2)</div></div>
+      <div id="rf-rem"><div class="cn-num dash-skeleton" data-draw="rf-rem" data-source="rep_foot" data-field="remaining" data-row="0"></div><div class="cn-lab">ตัน คาดการณ์อ้อยคงเหลือ</div></div>
+    </div>
+    <h3 class="cn-sub">ตามประเภทอ้อย</h3>
+    <div class="cn-tablewrap">
+      <table class="cn-table" data-source="rep_type_tbl" data-row-key="group">
+        <thead><tr><th rowspan="2" data-field="group">ประเภทอ้อย</th><th rowspan="2" class="n" data-field="area">พื้นที่อ้อยทั้งหมด</th><th rowspan="2" class="n" data-field="st_area">พื้นที่ตัดแล้ว</th><th colspan="2" class="n">เขตประเมิน</th><th colspan="2" class="n">Crop Cutting</th><th colspan="3" class="n">แปลงตัดเสร็จ</th><th colspan="2" class="n">คาดการณ์อ้อยคงเหลือ</th></tr>
+        <tr><th class="n" data-field="ez">ตัน</th><th class="n" data-field="ez_y">ตัน/ไร่</th><th class="n" data-field="cc">ตัน</th><th class="n" data-field="cc_y">ตัน/ไร่</th><th class="n" data-field="dn_area">ไร่</th><th class="n" data-field="dn_rc">ตัน</th><th class="n" data-field="dn_y">ตัน/ไร่</th><th class="n" data-field="rem_area">ไร่</th><th class="n" data-field="rem">ตัน</th></tr></thead>
+        <tbody data-draw="rep-type-body"></tbody>
+      </table>
+    </div>
+    <h3 class="cn-sub" style="margin-top:var(--cds-gap-lg)">ตามฝ่ายไร่</h3>
+    <div class="cn-tablewrap">
+      <table class="cn-table" data-source="rep_farm_tbl" data-row-key="group">
+        <thead><tr><th rowspan="2" data-field="group">ฝ่ายไร่</th><th rowspan="2" class="n" data-field="area">พื้นที่ทั้งหมด</th><th rowspan="2" class="n" data-field="st_area">พื้นที่เข้าหีบปัจจุบัน</th><th colspan="2" class="n">Crop Cutting</th><th colspan="2" class="n">เกิดจริง</th><th colspan="2" class="n">คงเหลือ</th></tr>
+        <tr><th class="n" data-field="cc">ตัน</th><th class="n" data-field="cc_y">ตัน/ไร่</th><th class="n" data-field="rc">ตัน</th><th class="n" data-field="rc_y">ตัน/ไร่</th><th class="n" data-field="rem_area">ไร่</th><th class="n" data-field="rem">ตัน</th></tr></thead>
+        <tbody data-draw="rep-farm-body"></tbody>
+      </table>
+    </div>
+    <p class="cn-note">ไฟล์ Cropcutting ครั้งที่ 2 มีเฉพาะอ้อยปลายฝนและอ้อยตอ · เขตประเมิน = พื้นที่ × Y_Zone · แปลงตัดเสร็จ = มีบิลและสถานะ GIS ตัดเสร็จ/ติดตามกิจกรรม/วัดพื้นที่ใหม่ · ฝ่ายไร่จัดตามรหัส Zone: ไร่1 = 10,30,40,71 · ไร่2 = 22 · ไร่3 = 50,60,61 · ไร่4 = 70 · ส่งเสริม = CF1–9 · มืออาชีพ = PRO88 · ตัน/ไร่เกิดจริงคิดต่อพื้นที่เข้าหีบ ซึ่งรวมแปลงที่ยังตัดไม่เสร็จ</p>
+  </section>
+
+  <section class="cn-card" id="zonehead">
+    <div class="cn-row">
+      <div><h2 class="cn-h">สรุปรายเขต และรายหัวหน้าแปลง</h2><p class="cn-sub">เฉพาะแปลงเข้าหีบ · Crop Cutting ครั้งที่ 2 เทียบอ้อยเข้าหีบตามบิลรับอ้อย · หัวหน้าแปลง = sub_zone ในไฟล์ Cropcutting · เลือกเขตเพื่อดูรายหัวหน้าแปลง</p></div>
+      <select class="dash-select" data-draw="zh-pick" aria-label="เลือกเขต" data-source="zh_zone"></select>
+    </div>
+    <div class="cn-tablewrap">
+      <table class="cn-table" data-source="zh_zone" data-row-key="zone">
+        <thead><tr><th data-field="zone">เขต</th><th data-field="fg">ฝ่ายไร่</th><th class="n" data-field="plots">แปลง</th><th class="n" data-field="area">พื้นที่ (ไร่)</th><th class="n" data-field="st_area">เข้าหีบปัจจุบัน (ไร่)</th><th class="n" data-field="cc">CC2 (ตัน)</th><th class="n" data-field="cc_y">CC2 ตัน/ไร่</th><th class="n" data-field="rc">เข้าหีบแล้ว (ตัน)</th><th class="n" data-field="rc_y">จริง ตัน/ไร่</th><th class="n" data-field="rem_area">คงเหลือ (ไร่)</th><th class="n" data-field="rem">คงเหลือ 80% (ตัน)</th><th class="n" data-field="rem85">คงเหลือ 85% (ตัน)</th><th class="n" data-field="pct">% เข้าหีบ</th></tr></thead>
+        <tbody data-draw="zh-zone-body"></tbody>
+      </table>
+    </div>
+    <h3 class="cn-sub" style="margin-top:var(--cds-gap-lg)">รายหัวหน้าแปลง</h3>
+    <div class="cn-tablewrap">
+      <table class="cn-table" data-source="zh_head" data-row-key="key">
+        <thead><tr><th data-field="zone">เขต</th><th data-field="code">รหัส</th><th data-field="name">หัวหน้าแปลง</th><th class="n" data-field="plots">แปลง</th><th class="n" data-field="area">พื้นที่ (ไร่)</th><th class="n" data-field="st_area">เข้าหีบปัจจุบัน (ไร่)</th><th class="n" data-field="cc">CC2 (ตัน)</th><th class="n" data-field="cc_y">CC2 ตัน/ไร่</th><th class="n" data-field="rc">เข้าหีบแล้ว (ตัน)</th><th class="n" data-field="rc_y">จริง ตัน/ไร่</th><th class="n" data-field="rem_area">คงเหลือ (ไร่)</th><th class="n" data-field="rem">คงเหลือ 80% (ตัน)</th><th class="n" data-field="rem85">คงเหลือ 85% (ตัน)</th><th class="n" data-field="pct">% เข้าหีบ</th></tr></thead>
+        <tbody data-draw="zh-head-body"></tbody>
+      </table>
+    </div>
+    <p class="cn-note">จริง ตัน/ไร่คิดต่อพื้นที่เข้าหีบปัจจุบัน ซึ่งรวมแปลงที่ยังตัดไม่เสร็จ · รหัส 93111 มีแปลงทั้งใน PRO88 และ CF9 · แถว "ไม่พบแปลงใน Cropcutting" คืออ้อยจากแปลงที่จับคู่เลขแปลงกับ Cropcutting ไม่ได้ · ข้อมูลถึงต้นวัน 14 ธ.ค. (GIS 14/12 v2) · คงเหลือ 85% = ตันรวม80 × 85/80 − เข้าหีบแล้ว</p>
+  </section>
+
+  <section class="cn-card" id="labour">
+    <h2 class="cn-h">แรงงานเช้า 10 ธ.ค. เทียบอ้อยคงเหลือรายเขต</h2>
+    <p class="cn-sub">แรงงานและรถจากรายงานแรงงานตัดอ้อยเข้าหีบ 2026-12-10 (ตอนเช้า) · คงเหลือ = CC2 80% − ตัดแล้วตาม GIS ถึงต้นวัน 14 ธ.ค. · ตัน/วันล่าสุด = บิลรายแปลงเฉลี่ย 7–13 ธ.ค.</p>
+    <div class="cn-tablewrap">
+      <table class="cn-table" data-source="labour_tbl" data-row-key="zone">
+        <thead><tr><th data-field="zone">เขต</th><th data-field="grp">สาย</th><th class="n" data-field="labour">แรงงาน (คน)</th><th class="n" data-field="harvester">รถตัด</th><th class="n" data-field="trucks">รถบรรทุก</th><th class="n" data-field="rem">คงเหลือ 80% (ตัน)</th><th class="n" data-field="rate">ตัน/วัน ล่าสุด</th><th class="n" data-field="days">วันที่ต้องใช้</th><th data-field="note">หมายเหตุ</th></tr></thead>
+        <tbody data-draw="lab-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cn-card" id="cutgrade">
+    <h2 class="cn-h">คนตัดกับรถตัด และอ้อยสดกับอ้อยไฟไหม้</h2>
+    <p class="cn-sub">ตามรายงานโรงงาน 13 ธ.ค.: รถตัดสะสม 57,385 ตัน (61%) · คนตัด 36,339 ตัน (39%) · อ้อยสด 93,340 ตัน (99.6%) · อ้อยไฟไหม้ 384 ตัน (0.4%) · สด/ไฟไหม้มีแค่ยอดรวมในรายงาน บิลรับอ้อยไม่มีช่องระบุไฟไหม้ จึงยังแยกรายเขตไม่ได้</p>
+    <div class="cn-tiles" style="margin-bottom:var(--cds-gap-md)">
+      <div><div class="cn-num">57,385</div><div class="cn-lab">ตัน รถตัดสะสม (13 ธ.ค. 4,926)</div></div>
+      <div><div class="cn-num">36,339</div><div class="cn-lab">ตัน คนตัดสะสม (13 ธ.ค. 3,246)</div></div>
+      <div><div class="cn-num">384</div><div class="cn-lab">ตัน อ้อยไฟไหม้สะสม (สด 93,340 · 13 ธ.ค. ไฟไหม้ 26 ตันที่ CF1)</div></div>
+      <div><div class="cn-num">17 / 28</div><div class="cn-lab">รถตัด / รถคีบ เช้า 10 ธ.ค. · คน 1,601</div></div>
+    </div>
+    <h3 class="cn-sub">รายวันตามยอดชั่งที่โรงงาน (คนตัด = คนขึ้น + รถคีบ + อ้อยสถานี · 12–13 ธ.ค. จากรายงานโรงงาน)</h3>
+    <div class="cn-legend"><span><i class="cn-sw" data-c="0"></i>คนตัด</span><span><i class="cn-sw" data-c="2"></i>รถตัด</span><span>ตัวเลขบนแท่ง = % รถตัด</span></div>
+    <div class="cn-chart dash-skeleton" data-draw="cg-daily" data-source="cg_daily"></div>
+    <h3 class="cn-sub" style="margin-top:var(--cds-gap-lg)">รายเขต ตามบิลที่ระบุเลขแปลง (ตัน)</h3>
+    <div class="cn-tablewrap">
+      <table class="cn-table" data-source="cg_zone" data-row-key="key">
+        <thead><tr><th data-field="key">เขต</th><th class="n" data-field="hand">คนขึ้น</th><th class="n" data-field="grab">รถคีบ</th><th class="n" data-field="man">คนตัดรวม</th><th class="n" data-field="mach">รถตัด</th><th class="n" data-field="total">รวม</th><th class="n" data-field="pct_mach">% รถตัด</th><th class="n" data-field="m9">รถตัด 13 ธ.ค.</th></tr></thead>
+        <tbody data-draw="cg-zone-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cn-card" id="seed">
+    <h2 class="cn-h">แปลงตัดพันธุ์ และศูนย์ฯ พันธุ์อ้อย</h2>
+    <p class="cn-sub">แปลงทำพันธุ์ = คอลัมน์ เข้าหีบ/ทำพันธุ์ ใน Cropcutting ครั้งที่ 2 (ไม่นับในคาดการณ์อ้อยเข้าหีบ) · ตัดแล้วตามรายงาน GIS 14/12 v2 ถึงต้นวัน 14 ธ.ค. · เริ่มตัด = มีบิล · เสร็จ = สถานะ GIS</p>
+    <div class="cn-tiles" style="margin-bottom:var(--cds-gap-md)">
+      <div><div class="cn-num">3,467</div><div class="cn-lab">ตัน เป้าศูนย์ฯ พันธุ์อ้อย (โซน70) ทั้งฤดู · วันละ 26</div></div>
+      <div><div class="cn-num cn-bad">0</div><div class="cn-lab">ตัน ศูนย์ฯ เกิดจริงสะสม (เป้าสะสม 372 ถึง 13 ธ.ค.) · แรงงานเช้า 10 ธ.ค. 0 คน</div></div>
+      <div><div class="cn-num">5,941</div><div class="cn-lab">ตัน CC2 โซน70 ใน Cropcutting (60 แปลง 632 ไร่)</div></div>
+    </div>
+    <div class="cn-tablewrap">
+      <table class="cn-table" data-source="seed_tbl" data-row-key="zone">
+        <thead><tr><th data-field="zone">เขต</th><th class="n" data-field="plots">แปลง</th><th class="n" data-field="area">พื้นที่ (ไร่)</th><th class="n" data-field="started">เริ่มตัด</th><th class="n" data-field="done">ตัดเสร็จ</th><th class="n" data-field="cc">CC2 (ตัน)</th><th class="n" data-field="rc">ตัดแล้ว (ตัน)</th><th class="n" data-field="rem">คงเหลือ (ตัน)</th><th class="n" data-field="pct">% ตัดแล้ว</th></tr></thead>
+        <tbody data-draw="seed-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cn-tiles" id="kpis">
+    <div class="cn-card" id="kpi-rem"><div class="cn-num dash-skeleton" data-draw="k-rem" data-source="summary" data-field="remaining" data-row="0"></div><div class="cn-lab">ตัน อ้อยคงเหลือในแปลงที่เปิดตัด</div></div>
+    <div class="cn-card" id="kpi-rate"><div class="cn-num dash-skeleton" data-draw="k-plan" data-source="summary" data-field="plan" data-row="0"></div><div class="cn-lab">ตัน/วัน ตามแผน (จริงเฉลี่ย 11–13 ธ.ค. ตามยอดโรงงาน วันละ <span data-draw="k-rate" data-source="summary" data-field="rate" data-row="0">—</span>)</div></div>
+    <div class="cn-card" id="kpi-days"><div class="cn-num dash-skeleton" data-draw="k-days" data-source="summary" data-field="days" data-row="0"></div><div class="cn-lab">วัน ที่ต้องใช้เคลียร์แปลงที่เปิดแล้ว ตามแผน</div></div>
+    <div class="cn-card" id="kpi-pct"><div class="cn-num dash-skeleton" data-draw="k-pct" data-source="summary" data-field="pct" data-row="0"></div><div class="cn-lab">ตัดแล้ว <span data-draw="k-cut" data-source="summary" data-field="cut" data-row="0">—</span> จาก <span data-draw="k-est" data-source="summary" data-field="est" data-row="0">—</span> ตัน (<span data-draw="k-plots" data-source="summary" data-field="plots" data-row="0">—</span> แปลง)</div></div>
+  </section>
+
+  <section class="cn-card" id="season">
+    <h2 class="cn-h">ทั้งฤดู: ยังเหลืออ้อย <span data-draw="s-rem2" data-source="season_sum" data-field="remaining" data-row="0">—</span> ตัน ตามแผนปิดหีบราว <span data-draw="s-close2" data-source="season_sum" data-field="close" data-row="0">—</span></h2>
+    <p class="cn-sub">ยอดรวมจากประเมิน Cropcutting ครั้งที่ 2 (ชีต Report_อ้อยเข้าหีบทั้งหมด_2627 คอลัมน์ GU) เฉพาะแปลงเข้าหีบ ไม่รวมแปลงทำพันธุ์ 401 แปลง (84,794 ตัน) หักอ้อยเข้าหีบถึงสิ้นวัน 13 ธ.ค. ตามรายงานโรงงาน (93,724 ตัน) ส่วนที่ไม่ใช่แปลงทำพันธุ์ · แผนตัดวันละ 8,000 ตัน</p>
+    <div class="cn-tiles">
+      <div id="s-total"><div class="cn-num dash-skeleton" data-draw="s-total" data-source="season_sum" data-field="total" data-row="0"></div><div class="cn-lab">ตัน อ้อยทั้งฤดู (<span data-draw="s-yield" data-source="season_sum" data-field="yield" data-row="0">—</span> ตัน/ไร่)</div></div>
+      <div id="s-rem"><div class="cn-num dash-skeleton" data-draw="s-rem" data-source="season_sum" data-field="remaining" data-row="0"></div><div class="cn-lab">ตัน คงเหลือทั้งฤดู</div></div>
+      <div id="s-pct"><div class="cn-num dash-skeleton" data-draw="s-pct" data-source="season_sum" data-field="pct" data-row="0"></div><div class="cn-lab">ตัดแล้วของทั้งฤดู</div></div>
+    </div>
+    <h3 class="cn-sub" style="margin-top:var(--cds-gap-lg)">วันที่ต้องใช้และวันปิดหีบ ตามอัตราตัด (ตัน/วัน)</h3>
+    <div class="cn-chart dash-skeleton" data-draw="season-sc" data-source="season_sc" style="min-height:160px"></div>
+    <h3 class="cn-sub" style="margin-top:var(--cds-gap-lg)">อ้อยทั้งฤดูรายโซน: ตัดแล้วกับคงเหลือ (ตัน)</h3>
+    <div class="cn-legend"><span><i class="cn-sw" data-c="0"></i>ตัดแล้ว</span><span><i class="cn-sw" data-c="2"></i>คงเหลือ</span></div>
+    <div class="cn-chart dash-skeleton" data-draw="season-zones" data-source="season_zones" style="min-height:420px"></div>
+  </section>
+
+  <section class="cn-card" id="plandaily">
+    <h2 class="cn-h">แผนนำอ้อยเข้าหีบรายวัน <span data-draw="pd-plan" data-source="plan_season" data-field="plan" data-row="0">—</span> ตัน เทียบประเมิน CC2</h2>
+    <p class="cn-sub">แผน 1 ธ.ค. 2026 – 31 มี.ค. 2027 (121 วัน) จากไฟล์แผนนำอ้อยเข้าหีบปี 2627 · คาดการณ์ = จริงสะสมถึงวันล่าสุด + ตามแผนรายวัน + ตัดต่อวันละ 8,000 ตันหลัง 31 มี.ค. จนครบ CC2</p>
+    <div class="cn-tiles">
+      <div id="pd-gap"><div class="cn-num dash-skeleton" data-draw="pd-gap" data-source="plan_season" data-field="gap" data-row="0"></div><div class="cn-lab">ตัน CC2 มากกว่าแผน</div></div>
+      <div id="pd-ahead"><div class="cn-num dash-skeleton" data-draw="pd-ahead" data-source="plan_season" data-field="ahead" data-row="0"></div><div class="cn-lab">ตัน จริงสะสมเทียบแผนสะสม (<span data-draw="pd-act" data-source="plan_season" data-field="actual" data-row="0">—</span> / <span data-draw="pd-pcum" data-source="plan_season" data-field="plan_cum" data-row="0">—</span>)</div></div>
+      <div id="pd-left"><div class="cn-num dash-skeleton" data-draw="pd-left" data-source="plan_season" data-field="left_after" data-row="0"></div><div class="cn-lab">ตัน ที่จะเหลือเมื่อจบแผน 31 มี.ค.</div></div>
+      <div id="pd-close"><div class="cn-num dash-skeleton" data-draw="pd-close" data-source="plan_season" data-field="close" data-row="0"></div><div class="cn-lab">คาดว่าปิดหีบ ถ้าอ้อยมีตาม CC2</div></div>
+    </div>
+    <div class="cn-legend" style="margin-top:var(--cds-gap-lg)"><span><i class="cn-sw" data-c="2"></i>แผนสะสม</span><span><i class="cn-sw" data-c="0"></i>คาดการณ์สะสม</span><span><i class="cn-sw" data-c="1"></i>ประเมิน CC2 ทั้งฤดู</span></div>
+    <div class="cn-chart dash-skeleton" data-draw="plan-cum" data-source="plan_curve"></div>
+    <h3 class="cn-sub" style="margin-top:var(--cds-gap-lg)">เทียบใช้ Crop Cutting 80% กับ 85% (ตันรวม85 = ตันรวม80 × 1.0625 ทุกแปลง)</h3>
+    <div class="cn-tablewrap">
+      <table class="cn-table" data-source="cc_levels" data-row-key="level">
+        <thead><tr><th data-field="level">ระดับ CC2</th><th class="n" data-field="total">อ้อยเข้าหีบทั้งฤดู (ตัน)</th><th class="n" data-field="remaining">คงเหลือ (ตัน)</th><th class="n" data-field="left_after">เหลือเมื่อจบแผน 31 มี.ค. (ตัน)</th><th class="n" data-field="close">ปิดหีบ (แผนรายวัน + ต่อ 8,000)</th></tr></thead>
+        <tbody data-draw="cc-levels-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cn-card" id="planvs">
+    <h2 class="cn-h">แผนงานเทียบจริงรายโซน</h2>
+    <p class="cn-sub">เป้าและจริงสะสมถึง 6 ธ.ค. จากรายงานปริมาณอ้อยเข้าหีบ · จริงเฉลี่ยต่อวันจากบิลรับอ้อย 2–6 ธ.ค. · แรงงานเช้า 7 ธ.ค. · ทั้งฤดู: เป้าแผน <b data-draw="pv-plan" data-source="planvs_tot" data-field="plan" data-row="0">—</b> ตัน กับประเมิน CC ครั้งที่ 2 <b data-draw="pv-cc" data-source="planvs_tot" data-field="cc2" data-row="0">—</b> ตัน (ต่างกัน <b data-draw="pv-diff" data-source="planvs_tot" data-field="diff" data-row="0">—</b> ตัน)</p>
+    <div class="cn-tablewrap">
+      <table class="cn-table" data-source="planvs" data-row-key="zone">
+        <thead><tr><th data-field="zone">โซน</th><th class="n" data-field="plan_season">เป้าทั้งฤดู</th><th class="n" data-field="cc2">ประเมิน CC2</th><th class="n" data-field="cc_vs_plan">CC2/แผน</th><th class="n" data-field="plan_cum">เป้าสะสม 6 ธ.ค.</th><th class="n" data-field="actual_cum">จริงสะสม 6 ธ.ค.</th><th class="n" data-field="pct_cum">% เป้าสะสม</th><th class="n" data-field="plan_daily">เป้า/วัน</th><th class="n" data-field="actual_daily">จริง/วัน</th><th class="n" data-field="labor">แรงงานเช้า</th></tr></thead>
+        <tbody data-draw="planvs-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cn-card" id="trend">
+    <h2 class="cn-h">รับอ้อยจริงรายวัน เทียบแผนรายวัน</h2>
+    <p class="cn-sub">ถึง 11 ธ.ค. จากยอดชั่งที่โรงงาน (สะสมถึง 9 ธ.ค. ตรงกับรายงานโรงงาน) · 12 ธ.ค. = ยอดสะสมรายงาน 13 ธ.ค. ลบบิลถึง 11 ธ.ค. · 13 ธ.ค. 8,172 ตันตามรายงานโรงงาน · เส้นประคือเป้ารายวันจากแผนนำอ้อยเข้าหีบ (เริ่ม 1 ธ.ค.) · 30 พ.ย. เริ่มกะ 2</p>
+    <div class="cn-chart dash-skeleton" data-draw="daily" data-source="factory_daily"></div>
+  </section>
+
+  <div class="cn-grid2">
+    <section class="cn-card" id="zones">
+      <h2 class="cn-h">อ้อยคงเหลือรายโซน</h2>
+      <p class="cn-sub">ตัวเลขท้ายแท่ง = วันที่ต้องใช้ที่อัตราตัดปัจจุบัน (สีแดงคือเกิน 14 วัน)</p>
+      <div class="cn-chart dash-skeleton" data-draw="zones" data-source="zones"></div>
+    </section>
+    <section class="cn-card" id="eta">
+      <h2 class="cn-h">แต่ละแปลงจะตัดเสร็จเมื่อไหร่</h2>
+      <p class="cn-sub">จำนวนแปลงที่ยังมีอ้อยค้าง แยกตามวันที่ต้องใช้ (คงเหลือ ÷ ตันเฉลี่ยต่อวันชั่งของแปลง)</p>
+      <div class="cn-chart dash-skeleton" data-draw="eta" data-source="eta"></div>
+    </section>
+  </div>
+
+  <section class="cn-card" id="plots">
+    <div class="cn-row">
+      <div><h2 class="cn-h">แปลงที่ค้างมากที่สุด</h2><p class="cn-sub">20 แปลงแรก เรียงตามอ้อยคงเหลือ</p></div>
+      <select class="dash-select" data-draw="zone-pick" aria-label="เลือกโซน" data-source="zones"></select>
+    </div>
+    <div class="cn-tablewrap">
+      <table class="cn-table" data-source="plots" data-row-key="plot">
+        <thead><tr><th data-field="plot">แปลง</th><th data-field="zone">โซน</th><th data-field="status">สถานะ</th><th class="n" data-field="area_rai">ไร่</th><th class="n" data-field="cut_tons">ตัดแล้ว (ตัน)</th><th class="n" data-field="remaining_tons">คงเหลือ (ตัน)</th><th class="n" data-field="pct_cut">% ตัด</th><th class="n" data-field="days_left">วันที่ต้องใช้</th></tr></thead>
+        <tbody data-draw="plots-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="cn-note" id="notes">
+    <summary>วิธีคิดและข้อควรระวัง</summary>
+    <p>ประมาณการต่อแปลง = พื้นที่ × ตัน/ไร่80 (คอลัมน์ GT) จาก Cropcutting ครั้งที่ 2 (07/12) จับคู่ด้วยเลขแปลงได้ 741 จาก 746 แปลง ที่เหลือใช้ Yield ในรายงาน GIS. ตันที่ตัดแล้วรายแปลงมาจากบิลรับอ้อยที่ระบุเลขแปลง บิลที่โรงงานซึ่งแปลงเป็น "-" คืออ้อยสถานีที่ชั่งซ้ำจึงไม่นับ (ฉบับก่อนนับซ้ำ) ล่าสุดใช้บิลรับอ้อย cane_receipt_14122026v2 ถึงต้นวัน 14 ธ.ค. (บวกส่วนต่าง GIS 14/12 v2 25 ตัน) และยอดรวมตามรายงานโรงงาน 13 ธ.ค. 93,724 ตัน (เดิม: รวมอ้อยจากสถานีขนถ่าย จึงสูงกว่า "จริงสะสม" ในรายงานแผนงาน). อ้อยคงเหลือ = ประมาณการ − ตัดแล้ว (ไม่ต่ำกว่า 0) และเป็น 0 สำหรับแปลงที่สถานะตัดเสร็จ ติดตามกิจกรรม หรือวัดพื้นที่ใหม่แล้ว.</p>
+    <p>ส่วนแปลงที่เปิดตัดคิดเฉพาะแปลงที่มีบิลรับอ้อยแล้ว. ภาพทั้งฤดูใช้ยอดรวม Cropcutting ครั้งที่ 2 (คอลัมน์ GU).</p>
+    <p>อัตราตัดจริง = ค่าเฉลี่ย 11–13 ธ.ค. ตามยอดโรงงาน. อัตรารายโซน = บิลที่ระบุแปลงเฉลี่ย 7–13 ธ.ค. ตารางแผนงานเทียบจริงรายโซนยังเป็นข้อมูล 6 ธ.ค. เพราะรายงาน 9 ธ.ค. สรุปเป็นรายกลุ่ม. แรงงานจากรายงานเช้า 10 ธ.ค.</p>
+  </details>
+</div>
+<script>
+const num=(v)=>v===''||v==null?null:+v;
+const dayMs=864e5;
+dash.calc('summary',{title:'สรุปอ้อยคงเหลือและคาดการณ์',description:'รวมอ้อยคงเหลือในแปลงที่เปิดตัด ตัดแล้ว = ยอดรายงานโรงงานหักส่วนแปลงทำพันธุ์ อัตราตัดจริงเฉลี่ย 7–9 ธ.ค. ตามยอดโรงงาน และวันที่คาดว่าจะเคลียร์แปลงที่เปิดแล้วที่แผน 8,000 ตัน/วัน',inputs:['plots','factory_daily','season'],
+ fn:(plots,factory_daily,season)=>{
+  const remaining=d3.sum(plots,p=>num(p.remaining_tons)), cut=d3.sum(plots,p=>num(p.cut_tons)), est=d3.sum(plots,p=>num(p.est_tons));
+  const full=factory_daily.filter(r=>r.date>='2026-12-11'&&r.date<='2026-12-13');
+  const plan=8000, rate=d3.mean(full,r=>num(r.tons_received)), days=remaining/plan;
+  const base=new Date(season[0].as_of+'T00:00:00+07:00');
+  const finish=new Date(+base+days*dayMs).toISOString().slice(0,10);
+  return [{remaining:Math.round(remaining),cut:Math.round(cut),est:Math.round(est),pct:cut/est,plots:plots.length,plan,rate:Math.round(rate),days:Math.round(days*10)/10,finish}];
+ }});
+dash.calc('zones',{title:'อ้อยคงเหลือและอัตราตัดรายโซน',description:'คงเหลือรวมรายโซนจากรายแปลง อัตราตัด = ตันตามบิลรับอ้อยของโซนในวันเต็ม 2–6 ธ.ค. หาร 5',inputs:['plots','receipts'],
+ fn:(plots,receipts)=>{
+  const zs=Array.from(new Set(plots.map(p=>p.zone)));
+  return zs.map(zone=>({zone})).map(z=>{const ps=plots.filter(p=>p.zone===z.zone);
+   const remaining=Math.round(d3.sum(ps,p=>num(p.remaining_tons))); const rate=Math.round(d3.sum(receipts.filter(r=>r.zone===z.zone&&(r.date>='2026-12-07'&&r.date<='2026-12-13')),r=>num(r.tons_received))/7);
+   return {zone:z.zone,plots:ps.length,cut:Math.round(d3.sum(ps,p=>num(p.cut_tons))),remaining,rate,days:rate>0?Math.round(remaining/rate*10)/10:null};
+  }).sort((x,y)=>y.remaining-x.remaining);
+ }});
+dash.calc('season_sum',{title:'อ้อยคงเหลือทั้งฤดู',description:'อ้อยทั้งฤดูจาก Cropcutting ครั้งที่ 2 หักตันที่ตัดแล้ว และวันปิดหีบที่อัตราตัดปัจจุบัน',inputs:['season','summary'],
+ fn:(season,summary)=>{
+  const t=num(season[0].total_tons), y=num(season[0].yield_t_per_rai), s=summary[0], cut=num(season[0].crush_cut);
+  const remaining=Math.round(t-cut), days=remaining/s.plan;
+  const base=new Date(season[0].as_of+'T00:00:00+07:00');
+  return [{total:Math.round(t),yield:y,remaining,cut,pct:cut/t,rate:s.rate,plan:s.plan,days:Math.round(days),close:new Date(+base+days*dayMs).toISOString().slice(0,10)}];
+ }});
+dash.calc('season_sc',{title:'สถานการณ์อัตราตัดทั้งฤดู',description:'วันที่ต้องใช้และวันปิดหีบ ที่อัตราตามแผน 8,000 ตัน/วัน อัตราตัดจริง และอัตราสมมติ 10,000 12,000 ตัน/วัน',inputs:['season_sum','season'],
+ fn:(season_sum,season)=>{
+  const s=season_sum[0]; const base=new Date(season[0].as_of+'T00:00:00+07:00');
+  return [[s.plan,' (แผน)'],[s.rate,' (จริงตอนนี้)'],[10000,''],[12000,'']].map(([rate,tag])=>{const days=s.remaining/rate;
+   return {scenario:d3.format(',')(rate)+' ตัน/วัน'+tag,rate,days:Math.round(days),close:new Date(+base+days*dayMs).toISOString().slice(0,10)};});
+ }});
+dash.calc('planvs',{title:'แผนงานเทียบจริงรายโซน',description:'เป้าจากรายงานแผนงาน 6 ธ.ค. เทียบจริงสะสมในรายงาน ประเมินทั้งฤดูจาก Cropcutting ครั้งที่ 2 และจริงเฉลี่ยต่อวันจากบิลรับอ้อยวันเต็ม 2–6 ธ.ค.',inputs:['plan','receipts','season_zones'],
+ fn:(plan,receipts,season_zones)=>plan.filter(p=>p.zone!=='สถานีขนถ่าย').map(p=>{
+  const cc=season_zones.find(z=>z.zone===p.zone); const cc2=cc?Math.round(num(cc.season_tons)):null;
+  const ad=Math.round(d3.sum(receipts.filter(r=>r.zone===p.zone&&r.date>='2026-12-02'&&r.date<='2026-12-06'),r=>num(r.tons_received))/5);
+  return {zone:p.zone,plan_season:num(p.plan_season_tons),cc2,cc_vs_plan:cc2==null?null:cc2/num(p.plan_season_tons),plan_cum:num(p.plan_cum_0612),actual_cum:num(p.report_actual_cum_0612),pct_cum:num(p.plan_cum_0612)?num(p.report_actual_cum_0612)/num(p.plan_cum_0612):null,plan_daily:num(p.plan_daily_tons),actual_daily:ad,labor:num(p.labor_0712)};
+ })});
+dash.calc('planvs_tot',{title:'เป้าแผนเทียบประเมินทั้งฤดู',description:'ผลรวมเป้าทั้งฤดูตามแผน (ไม่รวมสถานีขนถ่าย) กับผลรวมประเมิน Cropcutting ครั้งที่ 2',inputs:['planvs'],
+ fn:(planvs)=>{const plan=d3.sum(planvs,r=>r.plan_season), cc2=d3.sum(planvs,r=>r.cc2||0);return [{plan,cc2,diff:cc2-plan}];}});
+const repRow=(group,v,kind)=>({group,kind,area:v.area,st_area:v.st_area,ez:v.ez,ez_y:v.area?v.ez/v.area:null,cc:v.cc,cc_y:v.area?v.cc/v.area:null,dn_area:v.dn_area,dn_rc:v.dn_rc,dn_y:v.dn_area?v.dn_rc/v.dn_area:null,rc:v.rc,rc_y:v.st_area?v.rc/v.st_area:null,rem_area:v.area-v.dn_area,rem:v.cc-v.rc});
+const repSum=(rs)=>{const o={};['area','st_area','ez','cc','dn_area','dn_rc','rc'].forEach(k=>o[k]=d3.sum(rs,r=>num(r[k])));return o;};
+dash.calc('rep_type_tbl',{title:'สรุปตามประเภทอ้อย',description:'ตารางตามแบบรายงานโรงงาน: เขตประเมิน Crop Cutting แปลงตัดเสร็จ และคาดการณ์คงเหลือ ตามประเภทอ้อย พร้อมแถวรวม',inputs:['rep_type'],
+ fn:(rep_type)=>{const rows=rep_type.map(r=>repRow(r.group,repSum([r]),'')); rows.push(repRow('รวมทั้งหมด',repSum(rep_type),'total')); return rows;}});
+dash.calc('rep_farm_tbl',{title:'สรุปตามฝ่ายไร่',description:'ตารางตามแบบรายงานโรงงาน: Crop Cutting เกิดจริง และคงเหลือ ตามฝ่ายไร่ พร้อมรวมย่อยแต่ละฝ่ายและรวมทั้งหมด',inputs:['rep_farm'],
+ fn:(rep_farm)=>{const out=[];const secs=Array.from(new Set(rep_farm.map(r=>r.section)));
+  secs.forEach(s=>{const rs=rep_farm.filter(r=>r.section===s);rs.forEach(r=>out.push(repRow(r.group,repSum([r]),'')));if(s!=='สถานี')out.push(repRow('รวม'+s,repSum(rs),'sub'));});
+  out.push(repRow('รวมทั้งหมด',repSum(rep_farm),'total'));return out;}});
+dash.calc('rep_foot',{title:'อ้อยเข้าหีบและคาดการณ์',description:'อ้อยเข้าหีบตามบิลรับอ้อย ยอด Crop Cutting ครั้งที่ 2 และคงเหลือ',inputs:['rep_farm_tbl'],
+ fn:(t)=>{const r=t.find(x=>x.kind==='total');return [{received:r.rc,forecast:r.cc,remaining:r.rem}];}});
+function planBuild(plan_daily,receipts,season){
+  const CC=num(season[0].total_tons), actual_all=num(season[0].report_cum), actual=num(season[0].crush_cut), base=season[0].as_of, after=8000;
+  const P=plan_daily.map(r=>({date:r.date,v:num(r.plan_tons)})).sort((a,b)=>d3.ascending(a.date,b.date));
+  const end=P[P.length-1].date; const plan=d3.sum(P,r=>r.v); const plan_cum=d3.sum(P.filter(r=>r.date<=base),r=>r.v);
+  const rows=[];let pc=0,fc=actual;let d=new Date(P[0].date+'T00:00:00Z');const PM=new Map(P.map(r=>[r.date,r.v]));
+  for(let i=0;i<400;i++){const k=d.toISOString().slice(0,10);const v=PM.get(k)||0;pc+=v;
+    if(k>base)fc=Math.min(CC,fc+(k<=end?v:after));
+    rows.push({date:k,plan_cum:Math.round(pc),fc_cum:k>=base?Math.round(fc):null,cc2:Math.round(CC)});
+    if(k>end&&fc>=CC)break; d=new Date(+d+dayMs);}
+  const left=CC-actual-(plan-plan_cum);
+  return {rows,sum:{plan,cc2:CC,gap:CC-plan,actual:actual_all,plan_cum,ahead:actual_all-plan_cum,left_after:left,close:rows[rows.length-1].date}};
+}
+dash.calc('plan_curve',{title:'แผนสะสมกับคาดการณ์สะสมรายวัน',description:'แผนสะสมจากแผนนำอ้อยเข้าหีบรายวัน และคาดการณ์สะสม = จริงตามบิลรับอ้อย + ตามแผนรายวัน + 8,000 ตัน/วันหลังจบแผน จนครบประเมิน CC2',inputs:['plan_daily','receipts','season'],
+ fn:(plan_daily,receipts,season)=>planBuild(plan_daily,receipts,season).rows});
+dash.calc('plan_season',{title:'แผนทั้งฤดูเทียบประเมิน CC2',description:'แผนรวมทั้งฤดู ส่วนต่างกับ CC2 จริงสะสมเทียบแผนสะสม อ้อยที่จะเหลือเมื่อจบแผน และวันปิดหีบคาดการณ์',inputs:['plan_daily','receipts','season'],
+ fn:(plan_daily,receipts,season)=>[planBuild(plan_daily,receipts,season).sum]});
+const zhRow=r=>{const area=num(r.area),st=num(r.st_area),cc=num(r.cc),rc=num(r.rc),dn=num(r.dn_area);
+  return {zone:r.zone,code:r.code,name:r.name,fg:r.name,key:r.zone+'|'+r.code,plots:num(r.plots),area,st_area:st,cc,cc_y:area?cc/area:null,rc,rc_y:st?rc/st:null,rem_area:area-dn,rem:cc-rc,rem85:cc*85/80-rc,pct:cc?rc/cc:null};};
+dash.calc('zh_zone',{title:'สรุปรายเขต',description:'พื้นที่ Crop Cutting ครั้งที่ 2 อ้อยเข้าหีบ และคงเหลือ รายเขต (เฉพาะแปลงเข้าหีบ) พร้อมแถวรวม',inputs:['zone_head','season'],
+ fn:(zone_head,season)=>{const z=zone_head.filter(r=>r.level==='zone').map(zhRow);
+  const un=num(season[0].crush_cut)-d3.sum(z,r=>r.rc);
+  if(un>0.5)z.push({zone:'ไม่พบแปลงใน Cropcutting',fg:'',plots:null,area:null,st_area:null,cc:null,cc_y:null,rc:un,rc_y:null,rem_area:null,rem:-un,rem85:-un,pct:null,unalloc:true});
+  const t={zone:'รวม',fg:'',plots:d3.sum(z,r=>r.plots),area:d3.sum(z,r=>r.area),st_area:d3.sum(z,r=>r.st_area),cc:d3.sum(z,r=>r.cc),rc:d3.sum(z,r=>r.rc),rem_area:d3.sum(z,r=>r.rem_area),rem:d3.sum(z,r=>r.rem),rem85:d3.sum(z,r=>r.rem85),total:true};
+  t.cc_y=t.cc/t.area;t.rc_y=t.rc/t.st_area;t.pct=t.rc/t.cc;return z.concat([t]);}});
+dash.calc('zh_head',{title:'สรุปรายหัวหน้าแปลง',description:'พื้นที่ Crop Cutting ครั้งที่ 2 อ้อยเข้าหีบ และคงเหลือ รายหัวหน้าแปลง (sub_zone) เรียงตามเขตและอ้อยคงเหลือ',inputs:['zone_head'],
+ fn:(zone_head)=>zone_head.filter(r=>r.level==='head').map(zhRow)});
+dash.calc('cc_levels',{title:'เทียบระดับ Crop Cutting 80% กับ 85%',description:'อ้อยเข้าหีบทั้งฤดู คงเหลือ อ้อยที่เหลือเมื่อจบแผน และวันปิดหีบ เมื่อใช้ตันรวม80 กับตันรวม85 (= ตันรวม80 × 85/80)',inputs:['plan_daily','receipts','season'],
+ fn:(plan_daily,receipts,season)=>[80,85].map(lv=>{const se=[Object.assign({},season[0],{total_tons:num(season[0].total_tons)*lv/80})];const b=planBuild(plan_daily,receipts,se).sum;
+  const remaining=b.cc2-num(season[0].crush_cut), base=new Date(season[0].as_of+'T00:00:00+07:00');
+  return {level:lv+'%',total:b.cc2,remaining,left_after:b.left_after,close:b.close,close_flat:new Date(+base+Math.round(remaining/8000)*dayMs).toISOString().slice(0,10)};})});
+dash.calc('labour_tbl',{title:'แรงงานเทียบอ้อยคงเหลือรายเขต',description:'แรงงาน รถตัด รถบรรทุก เช้า 10 ธ.ค. กับอ้อยคงเหลือ CC2 80% ทั้งฤดูรายเขต ตัน/วันล่าสุด และวันที่ต้องใช้ ระบุเขตที่ไม่มีแรงงานหรือใช้เกิน 150 วัน',inputs:['labour','zone_head'],
+ fn:(labour,zone_head)=>{const rem=new Map(zone_head.filter(r=>r.level==='zone').map(r=>[r.zone,num(r.cc)-num(r.rc)]));
+  const rows=labour.map(r=>{const rm=rem.get(r.zone)||0, rate=num(r.rate)||0, days=rate>0?Math.round(rm/rate):null;
+   const note=num(r.labour)===0&&rm>0?'ไม่มีแรงงาน':(days!=null&&days>150?'ช้า ควรเพิ่มแรงงาน/รถ':'');
+   return {zone:r.zone,grp:r.grp,labour:num(r.labour),harvester:num(r.harvester),trucks:num(r.trucks),rem:rm,rate,days,note};});
+  rows.push({zone:'รวม',grp:'',labour:d3.sum(rows,r=>r.labour),harvester:d3.sum(rows,r=>r.harvester),trucks:d3.sum(rows,r=>r.trucks),rem:d3.sum(rows,r=>r.rem),rate:d3.sum(rows,r=>r.rate),days:null,note:'',total:true});
+  return rows;}});
+const cgAgg=(rows,key)=>{const m=new Map();rows.forEach(r=>{const k=r[key];if(!m.has(k))m.set(k,{key:k,hand:0,grab:0,man:0,mach:0,m9:0,total:0});const o=m.get(k),t=num(r.tons)||0;
+  o.total+=t;if(r.load==='คนขึ้น')o.hand+=t;if(r.load==='รถคีบ')o.grab+=t;if(r.method==='คนตัด')o.man+=t;if(r.method==='รถตัด'){o.mach+=t;if(r.date==='2026-12-13')o.m9+=t;}});
+  return Array.from(m.values()).map(o=>Object.assign(o,{pct_mach:o.total?o.mach/o.total:0}));};
+dash.calc('cg_daily',{title:'คนตัด/รถตัด รายวัน',description:'ยอดชั่งที่โรงงานรายวัน คนตัด = อ้อยสถานี + คนขึ้น + รถคีบ, รถตัด = รถตัด (9 ธ.ค. ตรงกับรายงานโรงงาน)',inputs:['cut_daily'],
+ fn:(cut_daily)=>cut_daily.map(r=>{const man=num(r.station)+num(r.man_load)+num(r.grab),mach=num(r.machine);return {key:r.date,man,mach,total:man+mach,pct_mach:(man+mach)?mach/(man+mach):0};}).sort((a,b)=>d3.ascending(a.key,b.key))});
+dash.calc('cg_zone',{title:'คนตัด/รถตัด รายเขต',description:'ตันตามบิลที่ระบุแปลงรายเขต แยกคนขึ้น รถคีบ และรถตัด พร้อมรถตัดวันที่ 9 ธ.ค. และแถวรวม',inputs:['cut_grade'],
+ fn:(cut_grade)=>{const z=cgAgg(cut_grade,'zone').sort((a,b)=>b.total-a.total);const t=cgAgg(cut_grade.map(r=>Object.assign({},r,{zone:'รวม'})),'zone')[0];t.isTotal=true;return z.concat([t]);}});
+dash.calc('seed_tbl',{title:'แปลงทำพันธุ์รายเขต',description:'แปลงทำพันธุ์ 401 แปลง: แปลง เริ่มตัด ตัดเสร็จ CC2 ตัดแล้วตามบิล คงเหลือ และ % ตัดแล้ว พร้อมแถวรวม',inputs:['seed'],
+ fn:(seed)=>{const r=seed.map(s=>({zone:s.zone,plots:num(s.plots),area:num(s.area),started:num(s.started),done:num(s.done),cc:num(s.cc),rc:num(s.rc)}));
+  const t={zone:'รวม',total:true};['plots','area','started','done','cc','rc'].forEach(k=>t[k]=d3.sum(r,x=>x[k]));
+  return r.concat([t]).map(x=>Object.assign(x,{rem:x.cc-x.rc,pct:x.cc?x.rc/x.cc:0}));}});
+const TARGET=850000;
+function targetBuild(plan_daily,factory_daily,season){
+  const P=plan_daily.map(r=>({date:r.date,v:num(r.plan_tons)})).sort((a,b)=>d3.ascending(a.date,b.date));const ptot=d3.sum(P,r=>r.v),k=TARGET/ptot,PM=new Map(P.map(r=>[r.date,r.v]));
+  const A=new Map(factory_daily.map(r=>[r.date,num(r.tons_received)]));const base=season[0].as_of;
+  const rows=[];let tc=0,ac=0,fc=0;let d=new Date('2026-11-30T00:00:00Z');const end='2027-03-31';
+  while(true){const key=d.toISOString().slice(0,10);if(key>end)break;const pv=PM.get(key)||0;tc+=pv*k;
+    if(key<=base){ac+=A.get(key)||0;fc=ac;}else fc+=pv;
+    rows.push({date:key,target:Math.round(tc),actual:key<=base?Math.round(ac):null,fc:key>=base?Math.round(fc):null});d=new Date(+d+dayMs);}
+  const actual=num(season[0].report_cum),tcum=d3.sum(P.filter(r=>r.date<=base),r=>r.v)*k;const hit=rows.find(r=>r.fc!=null&&r.fc>=TARGET);
+  const rem80=num(season[0].total_tons)-num(season[0].crush_cut);
+  return {rows,sum:{target:TARGET,actual,tcum,pct:actual/tcum,diff:actual-tcum,pct_season:actual/TARGET,hit:hit?hit.date:null,hit8000:new Date(+new Date(base+'T00:00:00Z')+Math.ceil((TARGET-actual)/8000)*dayMs).toISOString().slice(0,10),f80:actual+rem80,f85:actual+num(season[0].total_tons)*85/80-num(season[0].crush_cut)}};}
+dash.calc('target_curve',{title:'เป้า 850,000 ตันเทียบจริงสะสมรายวัน',description:'เป้าสะสม = แผนรายวัน × 850,000/900,000 · จริงสะสม = อ้อยเข้าหีบที่โรงงานรายวัน · คาดการณ์ = จริงถึงวันที่ฐาน แล้วตามแผนรายวัน',inputs:['plan_daily','factory_daily','season'],
+ fn:(plan_daily,factory_daily,season)=>targetBuild(plan_daily,factory_daily,season).rows});
+dash.calc('target_sum',{title:'สรุปเทียบเป้า 850,000 ตัน',description:'จริงสะสมเทียบเป้าสะสม วันที่คาดว่าถึงเป้า และคาดการณ์ทั้งฤดู CC2 80% และ 85% เทียบเป้า',inputs:['plan_daily','factory_daily','season'],
+ fn:(plan_daily,factory_daily,season)=>[targetBuild(plan_daily,factory_daily,season).sum]});
+dash.calc('est_tbl',{title:'เทียบแหล่งประเมินอ้อยเข้าหีบ',description:'ตันรวม ตัน/ไร่ ส่วนต่างเทียบ CC2 80% และเป้า 850,000 คงเหลือหลังหักตัดแล้ว และวันปิดหีบที่ 8,000 ตัน/วัน ของแต่ละแหล่งประเมิน',inputs:['est_cmp','season'],
+ fn:(est_cmp,season)=>{const cut=num(season[0].crush_cut),base=new Date(season[0].as_of+'T00:00:00Z');const cc=num((est_cmp.find(r=>r.key==='cc80')||{}).tons);
+  return est_cmp.map(r=>{const t=num(r.tons),a=num(r.area),rem=Math.max(0,t-cut);return {key:r.key,src:r.src,area:a,tons:t,yield:a?t/a:null,vs_cc:cc?t/cc-1:null,vs_target:t-TARGET,rem,close:new Date(+base+Math.ceil(rem/8000)*dayMs).toISOString().slice(0,10),ref:r.key==='ai1'||r.key==='ai2'||r.key==='cc85all'||r.key==='abcall'};});}});
+dash.calc('est_zone_tbl',{title:'เทียบแหล่งประเมินรายเขต',description:'เขตประเมิน Non-Crop ครั้งที่ 1 และ CC2 80%/85% รายเขต พร้อมส่วนต่างเทียบ CC2 80% และแถวรวม',inputs:['est_zone'],
+ fn:(est_zone)=>{const r=est_zone.map(z=>({zone:String(z.zone),area:num(z.area),ez:num(z.ez),nc:num(z.nc),cc80:num(z.cc80),cc85:num(z.cc85),rc:num(z.rc),ai:num(z.ai),ai_area:num(z.ai_area),abc:num(z.abc),cc85_all:num(z.cc85_all)}));
+  const t={zone:'รวม',total:true};['area','ez','nc','cc80','cc85','rc','ai','ai_area','abc','cc85_all'].forEach(k=>t[k]=d3.sum(r,x=>x[k]));
+  return r.concat([t]).map(x=>Object.assign(x,{abc_vs:x.cc85_all?x.abc/x.cc85_all-1:null,ez_vs:x.cc80?x.ez/x.cc80-1:null,ai_vs:x.cc80?x.ai/x.cc80-1:null,nc_vs:x.cc80&&x.nc?x.nc/x.cc80-1:null}));}});
+dash.calc('eta',{title:'จำนวนแปลงตามวันที่ต้องใช้',description:'นับแปลงที่ยังมีอ้อยค้าง แยกช่วงตามวันที่ต้องใช้ของแต่ละแปลง',inputs:['plots'],
+ fn:(plots)=>{const B=[['≤3 วัน',0,3],['4–7 วัน',3,7],['8–14 วัน',7,14],['15–30 วัน',14,30],['>30 วัน',30,1e9]];
+  const open=plots.filter(p=>num(p.remaining_tons)>0&&num(p.days_left)!=null);
+  return B.map(([bucket,lo,hi])=>({bucket,plots:open.filter(p=>num(p.days_left)>lo&&num(p.days_left)<=hi).length}));
+ }});
+</script>
+<script>
+const fmt=d3.format(',.0f');
+const TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const thDate=(iso)=>{const [y,m,d]=iso.split('-').map(Number);return d+' '+TH[m-1]+' '+y;};
+function one(el,key,f){const s=dash.data('summary');
+  if(s.status!=='ok'||!s.data||!s.data[0]){el.textContent='—';if(s.status!=='loading')el.classList.remove('dash-skeleton');return;}
+  el.classList.remove('dash-skeleton');el.textContent=f(s.data[0][key]);}
+dash.draw('lede-rem',el=>one(el,'remaining',fmt));
+dash.draw('lede-rate',el=>one(el,'rate',fmt));
+dash.draw('lede-plan',el=>one(el,'plan',fmt));
+dash.draw('k-plan',el=>one(el,'plan',fmt));
+dash.draw('lede-finish',el=>one(el,'finish',thDate));
+dash.draw('k-rem',el=>one(el,'remaining',fmt));
+dash.draw('k-rate',el=>one(el,'rate',fmt));
+dash.draw('k-days',el=>one(el,'days',d3.format('.1f')));
+dash.draw('k-pct',el=>one(el,'pct',d3.format('.0%')));
+dash.draw('k-cut',el=>one(el,'cut',fmt));
+dash.draw('k-est',el=>one(el,'est',fmt));
+dash.draw('k-plots',el=>one(el,'plots',fmt));
+
+function sone(el,key,f){const s=dash.data('season_sum');
+  if(s.status!=='ok'||!s.data||!s.data[0]){el.textContent='—';if(s.status!=='loading')el.classList.remove('dash-skeleton');return;}
+  el.classList.remove('dash-skeleton');el.textContent=f(s.data[0][key]);}
+dash.draw('s-total',el=>sone(el,'total',fmt));
+dash.draw('s-yield',el=>sone(el,'yield',d3.format('.1f')));
+dash.draw('s-rem',el=>sone(el,'remaining',fmt));
+dash.draw('s-rem2',el=>sone(el,'remaining',fmt));
+dash.draw('s-pct',el=>sone(el,'pct',d3.format('.1%')));
+dash.draw('s-close2',el=>sone(el,'close',thDate));
+dash.draw('season-sc',el=>{const s=dash.data('season_sc');
+  if(s.status!=='ok'||!Array.isArray(s.data)){if(s.status!=='loading'){el.classList.remove('dash-skeleton');el.textContent=s.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';}return;}
+  el.classList.remove('dash-skeleton');el.replaceChildren();
+  const rows=s.data;const W=el.clientWidth,bh=34,m={t:4,r:150,b:4,l:150},H=m.t+m.b+rows.length*bh;
+  const x=d3.scaleLinear([0,d3.max(rows,r=>r.days)||1],[m.l,Math.max(m.l+40,W-m.r)]);const y=d3.scaleBand(rows.map(r=>r.scenario),[m.t,H-m.b]).padding(0.3);
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','แท่งจำนวนวันที่ต้องใช้จนปิดหีบ ตามอัตราตัดแต่ละระดับ');
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).call(g=>g.select('.domain').remove());
+  const tip=cnTip(el);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',m.l).attr('y',r=>y(r.scenario)).attr('height',y.bandwidth()).attr('width',r=>Math.max(1,x(r.days)-m.l)).attr('rx',2)
+    .style('fill',(r,i)=>i===0?dash.colors[1]:dash.colors[0])
+    .on('pointermove',(ev,r)=>tip.show(ev,`${r.scenario}: ${r.days} วัน · ปิดหีบ ${thDate(r.close)}`)).on('pointerleave',()=>tip.hide());
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class','cn-vlab').attr('x',r=>x(r.days)+6).attr('y',r=>y(r.scenario)+y.bandwidth()/2).attr('dy','0.35em').text(r=>`${r.days} วัน · ${thDate(r.close)}`);
+});
+
+dash.draw('season-zones',el=>{const s=cnState(el,'season_zones');if(!s)return;el.classList.remove('dash-skeleton');el.replaceChildren();
+  const rows=s.data.map(r=>({zone:r.zone,cut:+r.cut_tons,rem:+r.remaining_tons,total:+r.season_tons})).sort((a,b)=>b.total-a.total);
+  const W=el.clientWidth,bh=22,m={t:4,r:70,b:4,l:64},H=m.t+m.b+rows.length*bh;
+  const x=d3.scaleLinear([0,d3.max(rows,r=>r.total)||1],[m.l,Math.max(m.l+40,W-m.r)]);const y=d3.scaleBand(rows.map(r=>r.zone),[m.t,H-m.b]).padding(0.25);
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','แท่งซ้อนอ้อยทั้งฤดูรายโซน แยกตัดแล้วกับคงเหลือ');
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).call(g=>g.select('.domain').remove());
+  const tip=cnTip(el);
+  const g=svg.append('g').selectAll('g').data(rows).join('g')
+    .on('pointermove',(ev,r)=>tip.show(ev,`${r.zone}: ทั้งฤดู ${fmt(r.total)} · ตัดแล้ว ${fmt(r.cut)} · คงเหลือ ${fmt(r.rem)} ตัน`)).on('pointerleave',()=>tip.hide());
+  g.append('rect').attr('x',m.l).attr('y',r=>y(r.zone)).attr('height',y.bandwidth()).attr('width',r=>Math.max(0,x(r.cut)-m.l)).style('fill',dash.colors[0]);
+  g.append('rect').attr('x',r=>x(r.cut)).attr('y',r=>y(r.zone)).attr('height',y.bandwidth()).attr('width',r=>Math.max(1,x(r.total)-x(r.cut))).style('fill',dash.colors[2]);
+  g.append('text').attr('class','cn-vlab').attr('x',r=>x(r.total)+6).attr('y',r=>y(r.zone)+y.bandwidth()/2).attr('dy','0.35em').text(r=>d3.format('.0%')(r.total?r.cut/r.total:0)+' ตัดแล้ว');
+});
+
+function pone(el,key){const s=dash.data('planvs_tot');el.textContent=(s.status==='ok'&&s.data&&s.data[0])?fmt(s.data[0][key]):'—';}
+dash.draw('pv-plan',el=>pone(el,'plan'));
+dash.draw('pv-cc',el=>pone(el,'cc2'));
+dash.draw('pv-diff',el=>pone(el,'diff'));
+dash.draw('planvs-body',tb=>{const s=dash.data('planvs');tb.replaceChildren();
+  if(s.status!=='ok'||!Array.isArray(s.data)){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=10;td.textContent=s.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';return;}
+  const pc=d3.format('.0%');
+  s.data.forEach(r=>{const tr=tb.insertRow();tr.dataset.key=r.zone;
+    const cells=[[r.zone],[fmt(r.plan_season),'n'],[r.cc2==null?'':fmt(r.cc2),'n'],[r.cc_vs_plan==null?'':pc(r.cc_vs_plan),'n'],[fmt(r.plan_cum),'n'],[fmt(r.actual_cum),'n'],[r.pct_cum==null?'':pc(r.pct_cum),'n'],[fmt(r.plan_daily),'n'],[fmt(r.actual_daily),'n'],[fmt(r.labor),'n']];
+    cells.forEach(([v,c],i)=>{const td=tr.insertCell();td.textContent=v;if(c)td.className=c;
+      if(i===6&&r.pct_cum!=null&&r.pct_cum<0.6)td.classList.add('cn-bad');
+      if(i===8&&r.actual_daily<r.plan_daily*0.6)td.classList.add('cn-bad');
+      if(i===9&&r.labor===0&&r.pct_cum!=null&&r.pct_cum<1)td.classList.add('cn-bad');});});
+});
+dash.draw('daily',el=>{const s=cnState(el,'factory_daily');if(!s)return;el.classList.remove('dash-skeleton');el.replaceChildren();
+  const rows=d3.rollups(s.data,v=>d3.sum(v,r=>+r.tons_received),r=>r.date).map(([date,tons])=>({date,tons})).sort((a,b)=>d3.ascending(a.date,b.date));
+  const pd=dash.data('plan_daily');const PM=new Map((pd.status==='ok'?pd.data:[]).map(r=>[r.date,+r.plan_tons]));
+  const PLAN=d3.max(rows,r=>PM.get(r.date)||0)||8000;const W=el.clientWidth,H=260,m={t:20,r:12,b:28,l:48};
+  const x=d3.scaleBand(rows.map(r=>r.date),[m.l,W-m.r]).padding(0.25);const y=d3.scaleLinear([0,Math.max(PLAN,d3.max(rows,r=>r.tons))*1.12],[H-m.b,m.t]).nice();
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','แท่งรับอ้อยรายวันตามบิลรับอ้อย เทียบเส้นแผน 8,000 ตันต่อวัน');
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickSizeOuter(0).tickFormat(d=>{const [yy,mm,dd]=d.split('-').map(Number);return dd+' '+TH[mm-1];}));
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('~s')).tickSize(-(W-m.l-m.r))).call(g=>g.select('.domain').remove());
+  const tip=cnTip(el);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',r=>x(r.date)).attr('width',x.bandwidth()).attr('y',r=>y(r.tons)).attr('height',r=>y(0)-y(r.tons)).attr('rx',2)
+    .style('fill',r=>r.tons>=(PM.get(r.date)||0)?dash.colors[0]:dash.colors[2])
+    .on('pointermove',(ev,r)=>tip.show(ev,`${thDate(r.date)}: ${fmt(r.tons)} ตัน · แผน ${PM.has(r.date)?fmt(PM.get(r.date)):'ไม่มี'}`)).on('pointerleave',()=>tip.hide());
+  svg.append('g').selectAll('line').data(rows.filter(r=>PM.has(r.date))).join('line').attr('x1',r=>x(r.date)-x.step()*0.1).attr('x2',r=>x(r.date)+x.bandwidth()+x.step()*0.1).attr('y1',r=>y(PM.get(r.date))).attr('y2',r=>y(PM.get(r.date))).style('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3').attr('stroke-width',2);
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class','cn-vlab').attr('x',r=>x(r.date)+x.bandwidth()/2).attr('y',r=>y(r.tons)-5).attr('text-anchor','middle').text(r=>W<480?'':fmt(r.tons));
+});
+
+window.cnState=function(el,id){const s=dash.data(id);
+  if(s.status==='ok')return s;
+  if(s.status!=='loading'){el.classList.remove('dash-skeleton');el.textContent=s.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';}
+  return null;};
+window.cnTip=function(el){const t=document.createElement('div');t.className='cn-tip';t.hidden=true;el.appendChild(t);
+  return {show(ev,text){t.textContent=text;t.hidden=false;const r=el.getBoundingClientRect();let x=ev.clientX-r.left+12;if(x+t.offsetWidth>r.width)x=ev.clientX-r.left-t.offsetWidth-12;t.style.left=Math.max(0,x)+'px';t.style.top=(ev.clientY-r.top-28)+'px';},hide(){t.hidden=true;}};};
+
+dash.draw('trend',el=>{const s=cnState(el,'snapshots');if(!s)return;el.classList.remove('dash-skeleton');el.replaceChildren();
+  const rows=s.data.map(r=>({label:r.label,cut:+r.cut_tons,rem:+r.remaining_tons}));
+  const W=el.clientWidth,H=280,m={t:16,r:16,b:40,l:56};
+  const x=d3.scalePoint(rows.map(r=>r.label),[m.l,W-m.r]).padding(0.3);
+  const y=d3.scaleLinear([0,d3.max(rows,r=>Math.max(r.cut,r.rem))*1.1],[H-m.b,m.t]).nice();
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','กราฟเส้นตัดสะสมและอ้อยคงเหลือในแปลงที่เปิดตัด ตามรายงานแต่ละฉบับ');
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickSizeOuter(0)).selectAll('text').each(function(d,i){if(W<560&&i%2)this.textContent='';});
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('~s')).tickSize(-(W-m.l-m.r))).call(g=>g.select('.domain').remove());
+  const tip=cnTip(el);
+  [['cut',dash.colors[0]],['rem',dash.colors[1]]].forEach(([k,c])=>{
+    svg.append('path').datum(rows).attr('fill','none').style('stroke',c).attr('stroke-width',2.5).attr('d',d3.line().x(r=>x(r.label)).y(r=>y(r[k])));
+    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx',r=>x(r.label)).attr('cy',r=>y(r[k])).attr('r',5).style('fill',c)
+      .on('pointermove',(ev,r)=>tip.show(ev,`${r.label}: ${k==='cut'?'ตัดสะสม':'คงเหลือ'} ${fmt(r[k])} ตัน`)).on('pointerleave',()=>tip.hide());
+  });
+  const last=rows[rows.length-1];
+  [['cut',-10],['rem',-10]].forEach(([k,dy])=>svg.append('text').attr('class','cn-vlab').attr('x',x(last.label)).attr('y',y(last[k])+dy).attr('text-anchor','end').text(fmt(last[k])));
+});
+
+dash.draw('zones',el=>{const s=cnState(el,'zones');if(!s)return;el.classList.remove('dash-skeleton');el.replaceChildren();
+  const rows=s.data;const W=el.clientWidth,bh=22,m={t:4,r:96,b:4,l:64},H=m.t+m.b+rows.length*bh;
+  const x=d3.scaleLinear([0,d3.max(rows,r=>r.remaining)||1],[m.l,W-m.r]);const y=d3.scaleBand(rows.map(r=>r.zone),[m.t,H-m.b]).padding(0.25);
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','แท่งแนวนอนอ้อยคงเหลือรายโซน พร้อมวันที่ต้องใช้');
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).call(g=>g.select('.domain').remove());
+  const tip=cnTip(el);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',m.l).attr('y',r=>y(r.zone)).attr('height',y.bandwidth()).attr('width',r=>Math.max(1,x(r.remaining)-m.l)).style('fill',dash.colors[0]).attr('rx',2)
+    .on('pointermove',(ev,r)=>tip.show(ev,`${r.zone}: คงเหลือ ${fmt(r.remaining)} ตัน · ตัด ${fmt(r.rate)} ตัน/วัน · ${r.plots} แปลง`)).on('pointerleave',()=>tip.hide());
+  const t=svg.append('g').selectAll('text').data(rows).join('text').attr('class','cn-vlab').attr('x',r=>x(r.remaining)+6).attr('y',r=>y(r.zone)+y.bandwidth()/2).attr('dy','0.35em');
+  t.append('tspan').text(r=>fmt(r.remaining));
+  t.append('tspan').attr('dx',6).style('fill',r=>r.days>14?'var(--color-bad)':'var(--cds-text-secondary)').text(r=>r.days==null?'':`${Math.round(r.days)} วัน`);
+});
+
+dash.draw('eta',el=>{const s=cnState(el,'eta');if(!s)return;el.classList.remove('dash-skeleton');el.replaceChildren();
+  const rows=s.data;const W=el.clientWidth,H=280,m={t:20,r:8,b:28,l:8};
+  const x=d3.scaleBand(rows.map(r=>r.bucket),[m.l,W-m.r]).padding(0.3);const y=d3.scaleLinear([0,d3.max(rows,r=>r.plots)||1],[H-m.b,m.t]);
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','แท่งจำนวนแปลงแยกตามวันที่ต้องใช้จนตัดเสร็จ');
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickSize(0)).call(g=>g.select('.domain').style('stroke','var(--cds-chart-axis)'));
+  const tip=cnTip(el);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',r=>x(r.bucket)).attr('width',x.bandwidth()).attr('y',r=>y(r.plots)).attr('height',r=>y(0)-y(r.plots)).attr('rx',2)
+    .style('fill',(r,i)=>i<2?dash.colors[0]:i<3?dash.colors[2]:'var(--cds-chart-status-critical)')
+    .on('pointermove',(ev,r)=>tip.show(ev,`${r.bucket}: ${r.plots} แปลง`)).on('pointerleave',()=>tip.hide());
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class','cn-vlab').attr('x',r=>x(r.bucket)+x.bandwidth()/2).attr('y',r=>y(r.plots)-5).attr('text-anchor','middle').text(r=>r.plots);
+});
+
+function pdone(el,key,f){const s=dash.data('plan_season');
+  if(s.status!=='ok'||!s.data||!s.data[0]){el.textContent='—';if(s.status!=='loading')el.classList.remove('dash-skeleton');return;}
+  el.classList.remove('dash-skeleton');el.textContent=f(s.data[0][key]);}
+const sgn=v=>(v>=0?'+':'−')+fmt(Math.abs(v));
+dash.draw('pd-plan',el=>pdone(el,'plan',fmt));
+dash.draw('pd-gap',el=>pdone(el,'gap',sgn));
+dash.draw('pd-ahead',el=>pdone(el,'ahead',sgn));
+dash.draw('pd-act',el=>pdone(el,'actual',fmt));
+dash.draw('pd-pcum',el=>pdone(el,'plan_cum',fmt));
+dash.draw('pd-left',el=>pdone(el,'left_after',fmt));
+dash.draw('pd-close',el=>pdone(el,'close',thDate));
+dash.draw('plan-cum',el=>{const s=cnState(el,'plan_curve');if(!s)return;el.classList.remove('dash-skeleton');el.replaceChildren();
+  const rows=s.data.map(r=>({d:new Date(r.date+'T00:00:00Z'),date:r.date,p:r.plan_cum,f:r.fc_cum,c:r.cc2}));
+  const W=el.clientWidth,H=280,m={t:16,r:16,b:28,l:56};
+  const x=d3.scaleUtc(d3.extent(rows,r=>r.d),[m.l,W-m.r]);const y=d3.scaleLinear([0,d3.max(rows,r=>r.c)*1.08],[H-m.b,m.t]).nice();
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','กราฟเส้นแผนสะสม คาดการณ์สะสม และประเมิน CC2 ทั้งฤดู');
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(W<560?4:8).tickFormat(d=>d.getUTCDate()+' '+TH[d.getUTCMonth()]).tickSizeOuter(0));
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('~s')).tickSize(-(W-m.l-m.r))).call(g=>g.select('.domain').remove());
+  svg.append('path').datum(rows).attr('fill','none').style('stroke',dash.colors[1]).attr('stroke-width',1.5).attr('stroke-dasharray','4 3').attr('d',d3.line().x(r=>x(r.d)).y(r=>y(r.c)));
+  svg.append('path').datum(rows).attr('fill','none').style('stroke',dash.colors[2]).attr('stroke-width',2.5).attr('d',d3.line().x(r=>x(r.d)).y(r=>y(r.p)));
+  svg.append('path').datum(rows.filter(r=>r.f!=null)).attr('fill','none').style('stroke',dash.colors[0]).attr('stroke-width',2.5).attr('d',d3.line().x(r=>x(r.d)).y(r=>y(r.f)));
+  const tip=cnTip(el);const bis=d3.bisector(r=>r.d).center;
+  svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',W-m.l-m.r).attr('height',H-m.t-m.b).style('fill','transparent')
+    .on('pointermove',ev=>{const r=rows[bis(rows,x.invert(d3.pointer(ev)[0]))];tip.show(ev,`${thDate(r.date)}: แผนสะสม ${fmt(r.p)}`+(r.f!=null?` · คาดการณ์ ${fmt(r.f)}`:'')+' ตัน');}).on('pointerleave',()=>tip.hide());
+});
+dash.draw('cc-levels-body',tb=>{const s=dash.data('cc_levels');tb.replaceChildren();
+  if(s.status!=='ok'||!Array.isArray(s.data)){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=5;td.textContent=s.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';return;}
+  s.data.forEach(r=>{const tr=tb.insertRow();tr.dataset.key=r.level;
+    [[r.level],[fmt(r.total),'n'],[fmt(r.remaining),'n'],[fmt(Math.max(0,r.left_after)),'n'],[thDate(r.close),'n']].forEach(([v,c])=>{const td=tr.insertCell();td.textContent=v;if(c)td.className=c;});});});
+dash.draw('hl-body',tb=>{const s=dash.data('cc_levels');tb.replaceChildren();
+  if(s.status!=='ok'||!Array.isArray(s.data)){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=6;td.textContent=s.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';return;}
+  s.data.forEach(r=>{const tr=tb.insertRow();tr.dataset.key=r.level;
+    [[r.level],[fmt(r.total),'n'],[fmt(r.remaining),'n'],[fmt(Math.max(0,r.left_after)),'n'],[thDate(r.close),'n'],[thDate(r.close_flat),'n']].forEach(([v,c],i)=>{const td=tr.insertCell();td.textContent=v;if(c)td.className=c;if(i===2||i===4)td.style.fontWeight='var(--cds-font-weight-medium)';});});});
+function seone(el,key){const s=dash.data('season');el.textContent=(s.status==='ok'&&s.data&&s.data[0])?fmt(+s.data[0][key]):'—';}
+dash.draw('hl-rep',el=>seone(el,'report_cum'));
+dash.draw('hl-seed',el=>seone(el,'seed_tons'));
+dash.draw('lab-body',tb=>{const s=dash.data('labour_tbl');tb.replaceChildren();
+  if(s.status!=='ok'||!Array.isArray(s.data)){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=9;td.textContent=s.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';return;}
+  s.data.forEach(r=>{const tr=tb.insertRow();tr.dataset.key=r.zone;if(r.total){tr.style.fontWeight='var(--cds-font-weight-medium)';tr.style.background='rgba(224,165,38,.12)';}
+    [[r.zone],[r.grp||''],[fmt(r.labour),'n'],[fmt(r.harvester),'n'],[fmt(r.trucks),'n'],[r.rem==null?'':fmt(r.rem),'n'],[r.rate?fmt(r.rate):'-','n'],[r.days==null?(r.total?'':'ยังไม่ตัด'):fmt(r.days),'n'],[r.note||'']].forEach(([v,c],i)=>{const td=tr.insertCell();td.textContent=v;if(c)td.className=c;if(i===8&&r.note)td.classList.add('cn-bad');});});});
+dash.draw('cg-zone-body',tb=>{const s=dash.data('cg_zone');tb.replaceChildren();
+  if(s.status!=='ok'||!Array.isArray(s.data)){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=10;td.textContent=s.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';return;}
+  const pc=d3.format('.0%');
+  s.data.forEach(r=>{const tr=tb.insertRow();tr.dataset.key=r.key;if(r.isTotal){tr.style.fontWeight='var(--cds-font-weight-medium)';tr.style.background='rgba(224,165,38,.12)';}
+    [[r.key],[fmt(r.hand),'n'],[fmt(r.grab),'n'],[fmt(r.man),'n'],[fmt(r.mach),'n'],[fmt(r.total),'n'],[pc(r.pct_mach),'n'],[fmt(r.m9),'n']].forEach(([v,c])=>{const td=tr.insertCell();td.textContent=v;if(c)td.className=c;});});});
+dash.draw('seed-body',tb=>{const s=dash.data('seed_tbl');tb.replaceChildren();
+  if(s.status!=='ok'||!Array.isArray(s.data)){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=9;td.textContent=s.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';return;}
+  s.data.forEach(r=>{const tr=tb.insertRow();tr.dataset.key=r.zone;if(r.total){tr.style.fontWeight='var(--cds-font-weight-medium)';tr.style.background='rgba(224,165,38,.12)';}
+    [[r.zone],[fmt(r.plots),'n'],[fmt(r.area),'n'],[fmt(r.started),'n'],[fmt(r.done),'n'],[fmt(r.cc),'n'],[fmt(r.rc),'n'],[fmt(r.rem),'n'],[d3.format('.0%')(r.pct),'n']].forEach(([v,c])=>{const td=tr.insertCell();td.textContent=v;if(c)td.className=c;});});});
+dash.draw('cg-daily',el=>{const s=cnState(el,'cg_daily');if(!s)return;el.classList.remove('dash-skeleton');el.replaceChildren();
+  const rows=s.data;const W=el.clientWidth,H=260,m={t:22,r:12,b:28,l:48};
+  const x=d3.scaleBand(rows.map(r=>r.key),[m.l,W-m.r]).padding(0.25);const y=d3.scaleLinear([0,(d3.max(rows,r=>r.total)||1)*1.12],[H-m.b,m.t]).nice();
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','แท่งซ้อนตันรายวัน แยกคนตัดกับรถตัด พร้อมสัดส่วนอ้อยไฟไหม้');
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickSizeOuter(0).tickFormat(d=>{const [yy,mm,dd]=d.split('-').map(Number);return dd+' '+TH[mm-1];}));
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('~s')).tickSize(-(W-m.l-m.r))).call(g=>g.select('.domain').remove());
+  const tip=cnTip(el);
+  const g=svg.append('g').selectAll('g').data(rows).join('g').on('pointermove',(ev,r)=>tip.show(ev,`${thDate(r.key)}: คนตัด ${fmt(r.man)} · รถตัด ${fmt(r.mach)} ตัน`)).on('pointerleave',()=>tip.hide());
+  g.append('rect').attr('x',r=>x(r.key)).attr('width',x.bandwidth()).attr('y',r=>y(r.man)).attr('height',r=>y(0)-y(r.man)).style('fill',dash.colors[0]);
+  g.append('rect').attr('x',r=>x(r.key)).attr('width',x.bandwidth()).attr('y',r=>y(r.man+r.mach)).attr('height',r=>y(r.man)-y(r.man+r.mach)).style('fill',dash.colors[2]);
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class','cn-vlab').attr('x',r=>x(r.key)+x.bandwidth()/2).attr('y',r=>y(r.total)-5).attr('text-anchor','middle').text(r=>W<480?'':d3.format('.0%')(r.pct_mach));
+});
+function tgone(el,key,f){const s=dash.data('target_sum');
+  if(s.status!=='ok'||!s.data||!s.data[0]){el.textContent='—';if(s.status!=='loading')el.classList.remove('dash-skeleton');return;}
+  el.classList.remove('dash-skeleton');const v=s.data[0][key];el.textContent=v==null?'หลัง 31 มี.ค.':f(v);}
+dash.draw('tg-act',el=>tgone(el,'actual',fmt));
+dash.draw('tg-tcum',el=>tgone(el,'tcum',fmt));
+dash.draw('tg-pct',el=>tgone(el,'pct',d3.format('.0%')));
+dash.draw('tg-ps',el=>tgone(el,'pct_season',d3.format('.1%')));
+dash.draw('tg-hit',el=>tgone(el,'hit',thDate));
+dash.draw('tg-hit8',el=>tgone(el,'hit8000',thDate));
+dash.draw('tg-f80',el=>tgone(el,'f80',fmt));
+dash.draw('tg-f85',el=>tgone(el,'f85',fmt));
+dash.draw('tg-chart',el=>{const s=cnState(el,'target_curve');if(!s)return;el.classList.remove('dash-skeleton');el.replaceChildren();
+  const rows=s.data.map(r=>({d:new Date(r.date+'T00:00:00Z'),date:r.date,t:r.target,a:r.actual,f:r.fc}));
+  const W=el.clientWidth,H=300,m={t:16,r:16,b:28,l:56};
+  const x=d3.scaleUtc(d3.extent(rows,r=>r.d),[m.l,W-m.r]);const y=d3.scaleLinear([0,Math.max(TARGET,d3.max(rows,r=>r.f||0))*1.08],[H-m.b,m.t]).nice();
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','กราฟเส้นเป้าสะสม 850,000 ตัน เทียบจริงสะสมและคาดการณ์');
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(W<560?4:8).tickFormat(d=>d.getUTCDate()+' '+TH[d.getUTCMonth()]).tickSizeOuter(0));
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('~s')).tickSize(-(W-m.l-m.r))).call(g=>g.select('.domain').remove());
+  svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(TARGET)).attr('y2',y(TARGET)).style('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3');
+  svg.append('text').attr('class','cn-vlab').attr('x',m.l+4).attr('y',y(TARGET)-5).text('เป้า 850,000');
+  svg.append('path').datum(rows).attr('fill','none').style('stroke',dash.colors[1]).attr('stroke-width',2.5).attr('d',d3.line().x(r=>x(r.d)).y(r=>y(r.t)));
+  svg.append('path').datum(rows.filter(r=>r.f!=null)).attr('fill','none').style('stroke',dash.colors[2]).attr('stroke-width',2.5).attr('stroke-dasharray','6 3').attr('d',d3.line().x(r=>x(r.d)).y(r=>y(r.f)));
+  svg.append('path').datum(rows.filter(r=>r.a!=null)).attr('fill','none').style('stroke',dash.colors[0]).attr('stroke-width',3).attr('d',d3.line().x(r=>x(r.d)).y(r=>y(r.a)));
+  const tip=cnTip(el);const bis=d3.bisector(r=>r.d).center;
+  svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',W-m.l-m.r).attr('height',H-m.t-m.b).style('fill','transparent')
+    .on('pointermove',ev=>{const r=rows[bis(rows,x.invert(d3.pointer(ev)[0]))];tip.show(ev,`${thDate(r.date)}: เป้าสะสม ${fmt(r.t)}`+(r.a!=null?` · จริง ${fmt(r.a)}`:'')+(r.f!=null&&r.a==null?` · คาดการณ์ ${fmt(r.f)}`:'')+' ตัน');}).on('pointerleave',()=>tip.hide());
+});
+const sgp=v=>v==null?'-':(v>=0?'+':'−')+d3.format('.0%')(Math.abs(v));
+dash.draw('est-body',tb=>{const s=dash.data('est_tbl');tb.replaceChildren();
+  if(s.status!=='ok'||!Array.isArray(s.data)){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=8;td.textContent=s.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';return;}
+  s.data.forEach(r=>{const tr=tb.insertRow();tr.dataset.key=r.key;if(r.ref)tr.style.color='var(--color-fg-muted)';if(r.key==='cc80')tr.style.background='rgba(224,165,38,.12)';
+    [[r.src],[fmt(r.area),'n'],[fmt(r.tons),'n'],[d3.format('.2f')(r.yield),'n'],[r.key==='cc80'?'ฐาน':sgp(r.vs_cc),'n'],[(r.vs_target>=0?'+':'−')+fmt(Math.abs(r.vs_target)),'n'],[fmt(r.rem),'n'],[thDate(r.close),'n']].forEach(([v,c],i)=>{const td=tr.insertCell();td.textContent=v;if(c)td.className=c;if(i===5&&r.vs_target<0)td.classList.add('cn-bad');});});});
+dash.draw('est-chart',el=>{const s=cnState(el,'est_tbl');if(!s)return;el.classList.remove('dash-skeleton');el.replaceChildren();
+  const rows=s.data.filter(r=>!r.ref).sort((a,b)=>a.tons-b.tons);const W=el.clientWidth,bh=34,m={t:18,r:90,b:4,l:190},H=m.t+m.b+rows.length*bh;
+  const x=d3.scaleLinear([0,d3.max(rows,r=>r.tons)*1.05],[m.l,Math.max(m.l+40,W-m.r)]);const y=d3.scaleBand(rows.map(r=>r.src),[m.t,H-m.b]).padding(0.3);
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','แท่งตันรวมของแต่ละแหล่งประเมิน เทียบเส้นเป้า 850,000');
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).call(g=>g.select('.domain').remove());
+  const tip=cnTip(el);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',m.l).attr('y',r=>y(r.src)).attr('height',y.bandwidth()).attr('width',r=>Math.max(1,x(r.tons)-m.l)).attr('rx',2)
+    .style('fill',r=>r.key.startsWith('cc')?dash.colors[0]:r.key==='ai22'?dash.colors[1]:dash.colors[2])
+    .on('pointermove',(ev,r)=>tip.show(ev,`${r.src}: ${fmt(r.tons)} ตัน · ${d3.format('.2f')(r.yield)} ตัน/ไร่`)).on('pointerleave',()=>tip.hide());
+  svg.append('line').attr('x1',x(TARGET)).attr('x2',x(TARGET)).attr('y1',m.t-6).attr('y2',H-m.b).style('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3').attr('stroke-width',2);
+  svg.append('text').attr('class','cn-vlab').attr('x',x(TARGET)).attr('y',m.t-8).attr('text-anchor','middle').text('เป้า 850,000');
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class','cn-vlab').attr('x',r=>x(r.tons)+6).attr('y',r=>y(r.src)+y.bandwidth()/2).attr('dy','0.35em').text(r=>fmt(r.tons));
+});
+dash.draw('est-zone-body',tb=>{const s=dash.data('est_zone_tbl');tb.replaceChildren();
+  if(s.status!=='ok'||!Array.isArray(s.data)){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=14;td.textContent=s.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';return;}
+  s.data.forEach(r=>{const tr=tb.insertRow();tr.dataset.key=r.zone;if(r.total){tr.style.fontWeight='var(--cds-font-weight-medium)';tr.style.background='rgba(224,165,38,.12)';}
+    [[r.zone],[fmt(r.area),'n'],[fmt(r.ez),'n'],[fmt(r.ai),'n'],[r.nc?fmt(r.nc):'ไม่มีข้อมูล','n'],[fmt(r.cc80),'n'],[fmt(r.cc85),'n'],[sgp(r.ez_vs),'n'],[sgp(r.ai_vs),'n'],[sgp(r.nc_vs),'n'],[fmt(r.rc),'n'],[fmt(r.abc),'n'],[fmt(r.cc85_all),'n'],[sgp(r.abc_vs),'n']].forEach(([v,c],i)=>{const td=tr.insertCell();td.textContent=v;if(c)td.className=c;
+      const vv=[null,null,null,null,null,null,null,r.ez_vs,r.ai_vs,r.nc_vs,null,null,null,r.abc_vs][i];if(vv!=null&&Math.abs(vv)>0.2)td.classList.add('cn-bad');});});});
+window.cnZh='';
+function zhCells(tr,cells){const f0=v=>v==null||Math.abs(v)<0.5?'-':(v<0?'('+fmt(-v)+')':fmt(v)),f2=v=>v==null||Math.abs(v)<0.005?'-':d3.format('.2f')(v),pc=v=>v==null?'':d3.format('.1%')(v);
+  cells.forEach(([k,t])=>{const td=tr.insertCell();if(t){td.className='n';td.textContent=t==='0'?f0(k):t==='2'?f2(k):pc(k);}else td.textContent=k==null?'':k;});}
+dash.draw('zh-pick',sel=>{const z=dash.data('zh_zone');
+  sel.replaceChildren(new Option('ทุกเขต',''),...(z.status==='ok'?z.data.filter(r=>!r.total&&!r.unalloc):[]).map(r=>new Option(r.zone,r.zone)));
+  sel.value=window.cnZh;sel.onchange=()=>{window.cnZh=sel.value;dash.draw('zh-head-body');};});
+dash.draw('zh-zone-body',tb=>{const s=dash.data('zh_zone');tb.replaceChildren();
+  if(s.status!=='ok'||!Array.isArray(s.data)){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=12;td.textContent=s.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';return;}
+  s.data.forEach(r=>{const tr=tb.insertRow();tr.dataset.key=r.zone;if(r.total){tr.style.fontWeight='var(--cds-font-weight-medium)';tr.style.background='rgba(224,165,38,.12)';}
+    zhCells(tr,[[r.zone],[r.fg],[r.plots,'0'],[r.area,'0'],[r.st_area,'0'],[r.cc,'0'],[r.cc_y,'2'],[r.rc,'0'],[r.rc_y,'2'],[r.rem_area,'0'],[r.rem,'0'],[r.rem85,'0'],[r.pct,'%']]);});});
+dash.draw('zh-head-body',tb=>{const s=dash.data('zh_head');tb.replaceChildren();
+  if(s.status!=='ok'||!Array.isArray(s.data)){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=13;td.textContent=s.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';return;}
+  s.data.filter(r=>!window.cnZh||r.zone===window.cnZh).forEach(r=>{const tr=tb.insertRow();tr.dataset.key=r.key;
+    zhCells(tr,[[r.zone],[r.code],[r.name],[r.plots,'0'],[r.area,'0'],[r.st_area,'0'],[r.cc,'0'],[r.cc_y,'2'],[r.rc,'0'],[r.rc_y,'2'],[r.rem_area,'0'],[r.rem,'0'],[r.rem85,'0'],[r.pct,'%']]);});});
+function fone(el,key){const s=dash.data('rep_foot');
+  if(s.status!=='ok'||!s.data||!s.data[0]){el.textContent='—';if(s.status!=='loading')el.classList.remove('dash-skeleton');return;}
+  el.classList.remove('dash-skeleton');el.textContent=d3.format(',.2f')(s.data[0][key]);}
+dash.draw('rf-in',el=>fone(el,'received'));
+dash.draw('rf-fc',el=>fone(el,'forecast'));
+dash.draw('rf-rem',el=>fone(el,'remaining'));
+function repBody(tb,id,cols){const s=dash.data(id);tb.replaceChildren();
+  if(s.status!=='ok'||!Array.isArray(s.data)){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=cols.length+1;td.textContent=s.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';return;}
+  const f0=v=>v==null||Math.abs(v)<0.005?'-':(v<0?'('+fmt(-v)+')':fmt(v)), f2=v=>v==null||Math.abs(v)<0.005?'-':d3.format('.2f')(v);
+  s.data.forEach(r=>{const tr=tb.insertRow();tr.dataset.key=r.group;
+    if(r.kind){tr.style.fontWeight='var(--cds-font-weight-medium)';tr.style.background=r.kind==='total'?'var(--color-panel-raised, rgba(224,165,38,.12))':'rgba(151,188,98,.12)';}
+    tr.insertCell().textContent=r.group;
+    cols.forEach(k=>{const td=tr.insertCell();td.className='n';td.textContent=k.endsWith('_y')?f2(r[k]):f0(r[k]);});});}
+dash.draw('rep-type-body',tb=>repBody(tb,'rep_type_tbl',['area','st_area','ez','ez_y','cc','cc_y','dn_area','dn_rc','dn_y','rem_area','rem']));
+dash.draw('rep-farm-body',tb=>repBody(tb,'rep_farm_tbl',['area','st_area','cc','cc_y','rc','rc_y','rem_area','rem']));
+
+window.cnZone='';
+document.querySelectorAll('.cn-sw[data-c]').forEach(s=>{s.style.background=dash.colors[+s.dataset.c];});
+dash.draw('zone-pick',sel=>{const z=dash.data('zones');
+  sel.replaceChildren(new Option('ทุกโซน',''),...(z.status==='ok'?z.data:[]).map(r=>new Option(r.zone,r.zone)));
+  sel.value=window.cnZone;sel.onchange=()=>{window.cnZone=sel.value;dash.draw('plots-body');};});
+dash.draw('plots-body',tb=>{const s=dash.data('plots');tb.replaceChildren();
+  if(s.status!=='ok'){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=8;td.textContent=s.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';return;}
+  const rows=s.data.filter(p=>+p.remaining_tons>0&&(!window.cnZone||p.zone===window.cnZone)).sort((a,b)=>b.remaining_tons-a.remaining_tons).slice(0,20);
+  const f1=d3.format(',.1f');
+  rows.forEach(p=>{const tr=tb.insertRow();tr.dataset.key=p.plot;
+    const cells=[[p.plot],[p.zone],[p.status],[f1(+p.area_rai),'n'],[f1(+p.cut_tons),'n'],[f1(+p.remaining_tons),'n'],[(p.pct_cut==null||p.pct_cut==='')?'':d3.format('.0%')(+p.pct_cut),'n'],[(p.days_left==null||p.days_left==='')?'':Math.round(+p.days_left),'n']];
+    cells.forEach(([v,c],i)=>{const td=tr.insertCell();td.textContent=v;if(c)td.className=c;if(i===7&&+p.days_left>30)td.classList.add('cn-bad');});});
+});
+</script>

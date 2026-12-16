@@ -1,0 +1,131 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.g-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.g-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.g-lead{color:var(--color-fg-muted);margin:var(--cds-gap-xs) 0 0}
+.g-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md)}
+.g-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.g-kl{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.g-kv{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin-top:var(--cds-gap-xs)}
+.g-ks{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-xs)}
+.g-h{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.g-sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-md)}
+.g-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-md)}
+.g-chart{position:relative;min-height:320px}
+.g-chart text{font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary)}
+.g-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-xs) var(--cds-pad-sm);font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:2}
+.g-tw{overflow-x:auto}
+.g-t{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:var(--cds-font-size-caption)}
+.g-t th,.g-t td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.g-t th:first-child,.g-t td:first-child{text-align:left}
+.g-t th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.g-t td.g-l{text-align:left;white-space:normal}
+.g-up{color:var(--color-ok)}.g-bad{color:var(--color-bad)}
+.g-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+</style>
+<div class="g-wrap" data-read lang="th">
+  <header id="top">
+    <h1 class="g-title">แดชบอร์ดตันต่อไร่ GIS — Mitr Lao Sugar</h1>
+    <p class="g-lead">ข้อมูลสะสม 30/11/2026 – 14/12/2026 ชั่งอ้อยแล้ว <b data-draw="leadTons" data-source="kpi" data-field="tons" data-row="0" class="dash-skeleton">—</b> ตัน จาก <b data-draw="leadPlots" data-source="kpi" data-field="plots" data-row="0" class="dash-skeleton">—</b> แปลง เฉลี่ย <b data-draw="leadTpr" data-source="kpi" data-field="tpr" data-row="0" class="dash-skeleton">—</b> ตัน/ไร่ (ตันที่ชั่ง ÷ พื้นที่ทั้งแปลง)</p>
+  </header>
+
+  <section class="g-kpis" id="kpis">
+    <div class="g-card" id="kpi-plots" data-embeddable><div class="g-kl">แปลงทั้งหมด</div><div class="g-kv dash-skeleton" data-draw="kPlots" data-source="kpi" data-field="plots" data-row="0">—</div><div class="g-ks">02/12: 221 แปลง</div></div>
+    <div class="g-card" id="kpi-area" data-embeddable><div class="g-kl">พื้นที่ (ไร่)</div><div class="g-kv dash-skeleton" data-draw="kArea" data-source="kpi" data-field="area" data-row="0">—</div><div class="g-ks">ตัดไปแล้ว <span data-draw="kCutPct" data-source="kpi" data-field="cut_pct" data-row="0">—</span>% ตามประเมิน</div></div>
+    <div class="g-card" id="kpi-tons" data-embeddable><div class="g-kl">น้ำหนักสุทธิ (ตัน)</div><div class="g-kv dash-skeleton" data-draw="kTons" data-source="kpi" data-field="tons" data-row="0">—</div><div class="g-ks">02/12: 7,092.78 ตัน</div></div>
+    <div class="g-card" id="kpi-tpr" data-embeddable><div class="g-kl">ตัน/ไร่ เฉลี่ย</div><div class="g-kv dash-skeleton" data-draw="kTpr" data-source="kpi" data-field="tpr" data-row="0">—</div><div class="g-ks">02/12: 1.89</div></div>
+    <div class="g-card" id="kpi-over" data-embeddable><div class="g-kl">แปลงตัดเกิน 100%</div><div class="g-kv dash-skeleton" data-draw="kOver" data-source="kpi" data-field="over100" data-row="0">—</div><div class="g-ks">ผลผลิตจริงสูงกว่า Yield ประเมิน</div></div>
+    <div class="g-card" id="kpi-nf" data-embeddable><div class="g-kl">ตันที่ไม่พบเลขแปลง</div><div class="g-kv dash-skeleton" data-draw="kNf" data-source="kpi" data-field="unmatched_tons" data-row="0">—</div><div class="g-ks">ควรตรวจเลขแปลงในระบบ</div></div>
+  </section>
+
+  <section class="g-two">
+    <div class="g-card" id="chart-group" data-embeddable>
+      <h2 class="g-h">น้ำหนักสุทธิแยกกลุ่ม</h2>
+      <p class="g-sub">แท่ง = ตัน, ตัวเลขท้ายแท่ง = ตัน/ไร่</p>
+      <div class="g-chart" data-draw="groupChart" data-source="byGroup"></div>
+    </div>
+    <div class="g-card" id="chart-status" data-embeddable>
+      <h2 class="g-h">จำนวนแปลงแยกสถานะตัด</h2>
+      <p class="g-sub">ตัวเลขท้ายแท่ง = แปลง · ตัน/ไร่</p>
+      <div class="g-chart" data-draw="statusChart" data-source="byStatus"></div>
+    </div>
+  </section>
+
+  <section class="g-card" id="table-group" data-embeddable>
+    <h2 class="g-h">เทียบรายกลุ่มกับรายงาน 02/12</h2>
+    <p class="g-sub">"<6 ตัน/ไร่" นับจากตัน/ไร่ที่คำนวณ เพราะคอลัมน์นี้ในไฟล์ต้นทางว่างทุกแถว</p>
+    <div class="g-tw">
+      <table class="g-t" data-source="groupCompare" data-row-key="group">
+        <thead><tr><th data-field="group">กลุ่ม</th><th data-field="plots">แปลง</th><th data-field="plots_prev">แปลง 02/12</th><th data-field="area">ไร่</th><th data-field="tons">ตัน</th><th data-field="tons_prev">ตัน 02/12</th><th data-field="tpr">ตัน/ไร่</th><th data-field="tpr_prev">ตัน/ไร่ 02/12</th><th data-field="low6">&lt;6 ตัน/ไร่</th><th data-field="over100">ตัดเกิน 100%</th></tr></thead>
+        <tbody data-draw="groupTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="g-card" id="table-flags" data-embeddable>
+    <h2 class="g-h">แปลงที่ควรตรวจสอบ</h2>
+    <p class="g-sub">ไม่พบเลขแปลง, ตัดเกิน 200% (พื้นที่อาจผิด), และสถานะ "ตัดเสร็จ" แต่ % การตัดไม่ถึง 50%</p>
+    <div class="g-tw">
+      <table class="g-t" data-source="flags" data-row-key="plot">
+        <thead><tr><th data-field="plot">เลขแปลง</th><th data-field="group">กลุ่ม</th><th data-field="quota">โควต้า</th><th data-field="status">สถานะ</th><th data-field="area">ไร่</th><th data-field="tons">ตัน</th><th data-field="tpr">ตัน/ไร่</th><th data-field="cut_pct">% ตัด</th><th data-field="reason">เหตุที่ตรวจ</th></tr></thead>
+        <tbody data-draw="flagTable"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<script>
+const N=(v)=>{const x=Number(v);return v===null||v===''||!isFinite(x)?null:x};
+dash.calc('kpi',{inputs:['plots'],title:'ตัวเลขรวม',description:'จำนวนแปลง พื้นที่ ตัน ตัน/ไร่ % ตัดแล้ว แปลงตัดเกิน 100% และตันที่ไม่พบเลขแปลง',
+  fn:(plots)=>{const N=(v)=>{const x=Number(v);return v===null||v===''||!isFinite(x)?null:x};let a=0,t=0,c=0,o=0,u=0;for(const r of plots){a+=N(r.area_rai)||0;t+=N(r.tons)||0;c+=N(r.cut_rai)||0;if((N(r.cut_pct)||0)>100)o++;if(r.group==='ไม่พบหมายเลขแปลง')u+=N(r.tons)||0;}
+  return [{plots:plots.length,area:Math.round(a*100)/100,tons:Math.round(t*100)/100,tpr:a?Math.round(t/a*100)/100:0,cut_pct:a?Math.round(c/a*1000)/10:0,over100:o,unmatched_tons:Math.round(u*100)/100}];}});
+dash.calc('byGroup',{inputs:['plots'],title:'สรุปแยกกลุ่ม',description:'ผลรวมแปลง ไร่ ตัน และตัน/ไร่ ต่อกลุ่ม',
+  fn:(plots)=>{const N=(v)=>{const x=Number(v);return v===null||v===''||!isFinite(x)?null:x};const m=new Map();for(const r of plots){const g=m.get(r.group)||{group:r.group,plots:0,area:0,tons:0,low6:0,over100:0};g.plots++;const a=N(r.area_rai)||0,t=N(r.tons)||0;g.area+=a;g.tons+=t;if(a>0&&t/a<6)g.low6++;if((N(r.cut_pct)||0)>100)g.over100++;m.set(r.group,g);}
+  const order=['CF1','CF2','CF3','CF4','CF5','CF6','CF7','CF8','CF9','PRO88','โซน10','โซน22','โซน30','โซน40','โซน61','ไม่พบหมายเลขแปลง'];
+  return [...m.values()].sort((x,y)=>order.indexOf(x.group)-order.indexOf(y.group)).map(g=>({...g,area:Math.round(g.area*100)/100,tons:Math.round(g.tons*100)/100,tpr:g.area?Math.round(g.tons/g.area*100)/100:null}));}});
+dash.calc('byStatus',{inputs:['plots'],title:'สรุปแยกสถานะตัด',description:'จำนวนแปลง ตัน และตัน/ไร่ ต่อสถานะตัด',
+  fn:(plots)=>{const N=(v)=>{const x=Number(v);return v===null||v===''||!isFinite(x)?null:x};const m=new Map();for(const r of plots){const s=m.get(r.status)||{status:r.status,plots:0,area:0,tons:0};s.plots++;s.area+=N(r.area_rai)||0;s.tons+=N(r.tons)||0;m.set(r.status,s);}
+  return [...m.values()].sort((x,y)=>y.plots-x.plots).map(s=>({...s,area:Math.round(s.area*100)/100,tons:Math.round(s.tons*100)/100,tpr:s.area?Math.round(s.tons/s.area*100)/100:null}));}});
+dash.calc('groupCompare',{inputs:['byGroup','prev0212'],title:'เทียบกลุ่มกับ 02/12',description:'ค่ารายกลุ่มวันนี้คู่กับรายงาน 02/12',
+  fn:(byGroup,prev0212)=>byGroup.map(g=>{const p=prev0212.find(x=>x.group===g.group);const pa=p?Number(p.area_rai):0,pt=p?Number(p.tons):0;
+    return {group:g.group,plots:g.plots,plots_prev:p?Number(p.plots):0,area:g.area,tons:g.tons,tons_prev:p?pt:0,tpr:g.tpr,tpr_prev:pa?Math.round(pt/pa*100)/100:null,low6:g.low6,over100:g.over100};})});
+dash.calc('flags',{inputs:['plots'],title:'แปลงที่ควรตรวจสอบ',description:'ไม่พบเลขแปลง, % ตัดเกิน 200%, หรือสถานะตัดเสร็จแต่ % ตัดต่ำกว่า 50%',
+  fn:(plots)=>{const N=(v)=>{const x=Number(v);return v===null||v===''||!isFinite(x)?null:x};const out=[];for(const r of plots){const a=N(r.area_rai),t=N(r.tons)||0,p=N(r.cut_pct);let why=null,rank=0;
+    if(r.group==='ไม่พบหมายเลขแปลง'){why='ไม่พบเลขแปลงในระบบ';rank=0;}
+    else if(p!==null&&p>200){why='ตัดเกิน 200% (พื้นที่อาจผิด)';rank=1;}
+    else if((r.status==='ตัดเสร็จ รอลงทะเบียนอ้อยตอ'||r.status==='ติดตามกิจกรรมเสร็จ')&&p!==null&&p<50){why='สถานะเสร็จแต่ตัดได้น้อย';rank=2;}
+    if(why)out.push({plot:r.plot,group:r.group,quota:r.quota,status:r.status,area:a,tons:Math.round(t*100)/100,tpr:a?Math.round(t/a*100)/100:null,cut_pct:p===null?null:Math.round(p),reason:why,rank});}
+    return out.sort((x,y)=>x.rank-y.rank||(y.cut_pct??0)-(x.cut_pct??0)).map(({rank,...r})=>r);}});
+
+const fmt2=d3.format(',.2f'),fmt0=d3.format(','),fmt1=d3.format(',.1f');
+function kv(name,field,f){dash.draw(name,el=>{const k=dash.data('kpi');if(k.status!=='loading')el.classList.remove('dash-skeleton');el.textContent=k.status==='ok'&&k.data&&k.data[0]?f(k.data[0][field]):'—';});}
+kv('leadTons','tons',fmt2);kv('leadPlots','plots',fmt0);kv('leadTpr','tpr',fmt2);
+kv('kPlots','plots',fmt0);kv('kArea','area',fmt2);kv('kCutPct','cut_pct',fmt1);kv('kTons','tons',fmt2);kv('kTpr','tpr',fmt2);kv('kOver','over100',fmt0);kv('kNf','unmatched_tons',fmt2);
+
+function hbar(el,rows,label,val,valLabel,aria){
+  el.replaceChildren();
+  const W=el.clientWidth||600,bh=22,gap=6,m={t:4,r:10,b:4,l:10};
+  const svg=d3.select(el).append('svg').attr('role','img').attr('aria-label',aria).attr('width',W);
+  const lab=svg.append('g');const tw=[];rows.forEach(r=>{const t=lab.append('text').text(label(r));tw.push(t.node().getComputedTextLength());});
+  const lw=Math.min((d3.max(tw)||60)+8,W*0.45);lab.remove();
+  const vt=svg.append('text').text('99,999.99 · 99.99');const vw=vt.node().getComputedTextLength()+8;vt.remove();
+  const H=m.t+m.b+rows.length*(bh+gap);svg.attr('height',H);
+  const x=d3.scaleLinear().domain([0,d3.max(rows,val)||1]).range([0,Math.max(10,W-m.l-m.r-lw-vw)]);
+  const tip=d3.select(el).append('div').attr('class','g-tip').style('display','none');
+  const g=svg.selectAll('g.r').data(rows).join('g').attr('class','r').attr('transform',(d,i)=>`translate(${m.l},${m.t+i*(bh+gap)})`);
+  g.append('text').attr('x',lw-8).attr('y',bh/2).attr('dy','0.35em').attr('text-anchor','end').text(label);
+  g.append('rect').attr('x',lw).attr('height',bh).attr('width',d=>Math.max(1,x(val(d)))).attr('rx',3).style('fill',dash.colors[0]);
+  g.append('text').attr('x',d=>lw+x(val(d))+6).attr('y',bh/2).attr('dy','0.35em').text(valLabel);
+  g.on('pointermove',(ev,d)=>{const [px,py]=d3.pointer(ev,el);tip.style('display',null).text(label(d)+': '+valLabel(d)).style('left',Math.min(px+12,W-180)+'px').style('top',(py+12)+'px');}).on('pointerleave',()=>tip.style('display','none'));
+}
+dash.draw('groupChart',el=>{const d=dash.data('byGroup');if(d.status!=='ok'){el.textContent=d.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';return;}
+  hbar(el,d.data,r=>r.group,r=>r.tons,r=>fmt2(r.tons)+(r.tpr!=null?' · '+fmt2(r.tpr):''),'แผนภูมิแท่งน้ำหนักสุทธิแยกกลุ่ม');});
+dash.draw('statusChart',el=>{const d=dash.data('byStatus');if(d.status!=='ok'){el.textContent=d.status==='error'?'โหลดข้อมูลไม่สำเร็จ':'—';return;}
+  hbar(el,d.data,r=>r.status,r=>r.plots,r=>fmt0(r.plots)+(r.tpr!=null?' · '+fmt2(r.tpr):''),'แผนภูมิแท่งจำนวนแปลงแยกสถานะตัด');});
+
+function fill(tb,rows,cols){tb.replaceChildren();for(const r of rows){const tr=document.createElement('tr');for(const [k,f,cls] of cols){const td=document.createElement('td');const v=r[k];td.textContent=v==null||v===''?'–':(f?f(v):v);if(cls)td.className=cls(r)||'';tr.appendChild(td);}tb.appendChild(tr);}}
+dash.draw('groupTable',tb=>{const d=dash.data('groupCompare');if(d.status!=='ok'){tb.replaceChildren();if(d.status==='error'){const tr=tb.insertRow();tr.insertCell().textContent='โหลดข้อมูลไม่สำเร็จ';}return;}
+  fill(tb,d.data,[['group'],['plots',fmt0],['plots_prev',fmt0],['area',fmt2],['tons',fmt2],['tons_prev',fmt2],['tpr',fmt2,r=>r.tpr_prev!=null&&r.tpr!=null?(r.tpr>=r.tpr_prev?'g-up':'g-bad'):''],['tpr_prev',fmt2],['low6',fmt0],['over100',fmt0]]);});
+dash.draw('flagTable',tb=>{const d=dash.data('flags');if(d.status!=='ok'){tb.replaceChildren();if(d.status==='error'){const tr=tb.insertRow();tr.insertCell().textContent='โหลดข้อมูลไม่สำเร็จ';}return;}
+  fill(tb,d.data,[['plot'],['group'],['quota'],['status',null,()=>'g-l'],['area',fmt2],['tons',fmt2],['tpr',fmt2],['cut_pct',v=>fmt0(v)+'%'],['reason',null,()=>'g-l']]);});
+</script>

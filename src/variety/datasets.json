@@ -1,0 +1,30 @@
+{
+ "cane_2627": {
+  "file": "cane_2627.csv",
+  "format": "csv",
+  "title": "พื้นที่อ้อยรายพันธุ์ ปี 26/27",
+  "description": "ผลรวม gis_area ตามพันธุ์ (GENE_ID) แยกปลายฝน/ตอ จากชีต Report_Cane_Area ในไฟล์ Report_Cane_Area.xlsx (CROP_YEAR 2627) รวมชื่อที่สะกดต่างกันแล้ว",
+  "updated": "2026-12-04T17:05:00Z"
+ },
+ "cane_2728": {
+  "file": "cane_2728_0912.csv",
+  "format": "csv",
+  "title": "พื้นที่อ้อยรายพันธุ์ ปี 27/28 (ณ 9/12/2026)",
+  "description": "เฉพาะอ้อยปลายฝน GISCODE = SNONNNOWS ปี 2728 จากชีต Report_Cane_growth ในไฟล์ Report_Cane_growth.xlsx ข้อมูล ณ 9/12/2026 (3,777 แปลง) พันธุ์ตาม GENE_ID ในระบบ; แปลงที่ GENE_ID ว่างเป็น ไม่ระบุพันธุ์",
+  "updated": "2026-12-09T13:30:00Z"
+ },
+ "sample_2829": {
+  "file": "sample_2829.csv",
+  "format": "csv",
+  "title": "Sample: พันธุ์อ้อยปี 28/29 (ตัวอย่างจากภาพ)",
+  "description": "พิมพ์ตามภาพอ้างอิงที่ผู้ใช้แนบ ไม่ใช่ข้อมูลจากระบบ; ช่อง KK07-250 ในภาพอ่านได้ 4,7117 จึงใช้ 4,717",
+  "updated": "2026-12-04T17:05:00Z"
+ },
+ "sample_2829_summary": {
+  "file": "sample_2829_summary.csv",
+  "format": "csv",
+  "title": "Sample: สรุปปี 28/29 (ตัวอย่างจากภาพ)",
+  "description": "พื้นที่รวม, % พันธุ์หลัก และหมายเหตุ ตามภาพอ้างอิงที่ผู้ใช้แนบ ไม่ใช่ข้อมูลจากระบบ",
+  "updated": "2026-12-04T17:05:00Z"
+ }
+}

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เทียบพื้นที่ปลูก Export 7 ธ.ค.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Noto+Serif+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/dash.css">
+<script src="../assets/d3.v7.min.js"></script>
+<script>window.DASH_CONFIG = {"datasets": {"plots": {"url": "../data/export/plots.csv", "format": "csv"}}, "params": {}};</script>
+<script src="../assets/dash.js"></script>
+</head>
+<body>
+<nav class="site-nav"><a class="home" href="../">🌱 เมนูหลัก</a><select aria-label="เลือกหน้า" onchange="location.href=this.value"><option value="../gis/">แดชบอร์ด GIS ตันต่อไร่</option><option value="../cut/">ติดตามแปลงตัดอ้อย ฤดู 26/27</option><option value="../harvest/">แดชบอร์ดผลตัดอ้อย 26/27</option><option value="../remain/">แดชบอร์ดคาดการณ์อ้อยคงเหลือ</option><option value="../plant/">ส่งงานปลูกอ้อย ปี 27/28 (14 ธ.ค. 69)</option><option value="../plant-all/">ติดตามปลูกอ้อยปี 27/28 รวมทุกเขต</option><option value="../plant-11dec/">ส่งงานปลูกอ้อย ปี 27/28 (11 ธ.ค., ฉบับก่อนหน้า)</option><option value="../variety/">แผนการจัดการและสัดส่วนพันธุ์อ้อย 3 ปี</option><option value="../lease/">ติดตามสัญญาเช่าที่ดิน มิตรลาว</option><option value="../export/" selected>เทียบพื้นที่ปลูก Export 7 ธ.ค.</option></select><span class="src">ข้อมูลชุดเดียวกับใน Claude ณ วันที่สร้าง</span></nav>
+<main id="dash-root">
+<style>
+.cf-wrap{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.cf-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.cf-sub{color:var(--color-fg-muted);margin:4px 0 0}
+.cf-take{font-size:var(--cds-font-size-body);margin:0}
+.cf-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--cds-gap-md)}
+.cf-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.cf-lab{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.cf-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin:6px 0 2px}
+.cf-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.cf-h{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+.cf-chart{position:relative;min-height:420px}
+.cf-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap}
+.cf-chart text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.cf-scroll{overflow:auto;max-height:520px}
+.cf-tbl{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.cf-tbl th,.cf-tbl td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);text-align:left;white-space:nowrap}
+.cf-tbl th{position:sticky;top:0;background:var(--color-panel);font-weight:var(--cds-font-weight-medium)}
+.cf-tbl td.n,.cf-tbl th.n{text-align:right}
+.cf-bad{color:var(--color-bad)} .cf-warn{color:var(--color-warn)} .cf-ok{color:var(--color-ok)}
+.cf-ctl{display:flex;gap:var(--cds-gap-sm);flex-wrap:wrap;margin-bottom:var(--cds-gap-sm);align-items:center}
+.cf-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:var(--cds-font-size-caption)}
+</style>
+<div class="cf-wrap" data-read lang="th">
+  <header id="top">
+    <h1 class="cf-title">เทียบพื้นที่ปลูก Export 7 ธ.ค. กับ Report_Cane_growth</h1>
+    <p class="cf-sub">ปีการผลิต 2728 ฤดูปลายฝน เทียบรายแปลงด้วยรหัสแปลง Export ดึง 7 ธ.ค. 2569 10:47 น. ส่วน Report_Cane_growth น่าจะดึงไว้ราว 4-5 ธ.ค.</p>
+  </header>
+  <p class="cf-take" id="takeaway">สองไฟล์ดึงข้อมูลคนละกลุ่มแปลง Export มี <b data-draw="t_e" data-source="totals" data-field="e_rai" data-row="0" class="dash-skeleton">—</b> ไร่ แต่ Report มีแค่ <b data-draw="t_r" data-source="totals" data-field="r_rai" data-row="0" class="dash-skeleton">—</b> ไร่ และมีแปลงที่อยู่ทั้งสองไฟล์เพียง <b data-draw="t_b" data-source="totals" data-field="both_plots" data-row="0" class="dash-skeleton">—</b> แปลง ในจำนวนนี้พื้นที่ไม่ตรง <b data-draw="t_m" data-source="totals" data-field="mm_plots" data-row="0" class="dash-skeleton">—</b> แปลง ต่างกันสุทธิ <b data-draw="t_n" data-source="totals" data-field="mm_net" data-row="0" class="dash-skeleton">—</b> ไร่ เพราะวัดพื้นที่ใหม่ตอนส่งงานปลูก</p>
+
+  <div class="cf-tiles" id="tiles">
+    <div class="cf-card" id="tile-e"><div class="cf-lab">Export 7 ธ.ค.</div><div class="cf-big"><span data-draw="k_e" data-source="totals" data-field="e_rai" data-row="0" class="dash-skeleton">—</span> ไร่</div><div class="cf-note"><span data-draw="k_ep" data-source="totals" data-field="e_plots" data-row="0">—</span> แปลง มีแค่ปลูกเสร็จกับอ้อยตอ</div></div>
+    <div class="cf-card" id="tile-r"><div class="cf-lab">Report_Cane_growth</div><div class="cf-big"><span data-draw="k_r" data-source="totals" data-field="r_rai" data-row="0" class="dash-skeleton">—</span> ไร่</div><div class="cf-note"><span data-draw="k_rp" data-source="totals" data-field="r_plots" data-row="0">—</span> แปลง ส่วนใหญ่รอเตรียมดิน</div></div>
+    <div class="cf-card" id="tile-pend"><div class="cf-lab">มีเฉพาะ Report (รอเตรียมดิน)</div><div class="cf-big cf-warn"><span data-draw="k_pd" data-source="totals" data-field="pend_rai" data-row="0" class="dash-skeleton">—</span> ไร่</div><div class="cf-note"><span data-draw="k_pdp" data-source="totals" data-field="pend_plots" data-row="0">—</span> แปลง Export ไม่ได้ดึงสถานะนี้มา</div></div>
+    <div class="cf-card" id="tile-miss"><div class="cf-lab">ไม่พบใน Export ทั้งรอบ 4 และ 7 ธ.ค.</div><div class="cf-big cf-bad"><span data-draw="k_ni" data-source="totals" data-field="notin_rai" data-row="0" class="dash-skeleton">—</span> ไร่</div><div class="cf-note"><span data-draw="k_nip" data-source="totals" data-field="notin_plots" data-row="0">—</span> แปลง ควรเช็คว่ายกเลิกหรือเปลี่ยนรหัส</div></div>
+  </div>
+
+  <section class="cf-card" id="groups">
+    <h2 class="cf-h">ผลเทียบรายแปลงแยกตามกลุ่ม</h2>
+    <p class="cf-note">กดที่ชื่อกลุ่มเพื่อกรองรายชื่อแปลงด้านล่าง ไม่พบรหัสแปลงซ้ำในทั้งสองไฟล์</p>
+    <div class="cf-scroll">
+      <table class="cf-tbl" data-source="groups" data-row-key="group">
+        <thead><tr><th data-field="group">กลุ่ม</th><th class="n" data-field="plots">แปลง</th><th class="n" data-field="export_rai">ไร่ Export</th><th class="n" data-field="report_rai">ไร่ Report</th><th class="n" data-field="diff_rai">ต่าง (Report − Export)</th></tr></thead>
+        <tbody data-draw="gtable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cf-card" id="zone-chart">
+    <h2 class="cf-h">พื้นที่รายเขต: Export เทียบ Report</h2>
+    <p class="cf-note">ทุกเขต Report น้อยกว่า Export เพราะ Report มีแค่บางแปลง ชี้ที่แท่งเพื่อดูตัวเลข</p>
+    <div class="cf-chart" data-draw="zbars" data-source="zones"></div>
+  </section>
+
+  <section class="cf-card" id="plots">
+    <h2 class="cf-h">รายชื่อแปลง</h2>
+    <div class="cf-ctl">
+      <select class="dash-select" aria-label="กลุ่ม" data-draw="gsel" data-source="plots"></select>
+      <select class="dash-select" aria-label="เขต" data-draw="zsel" data-source="plots"></select>
+      <input class="dash-input" id="q" type="search" placeholder="ค้นหารหัสแปลงหรือชื่อ" aria-label="ค้นหา">
+      <span class="cf-note" data-draw="pcount">—</span>
+    </div>
+    <div class="cf-scroll">
+      <table class="cf-tbl" data-source="plots" data-row-key="plot">
+        <thead><tr><th data-field="plot">รหัสแปลง</th><th data-field="zone">เขต</th><th data-field="subzone">Subzone</th><th data-field="head">หัวหน้าโควตา</th><th data-field="farmer">ชื่อแปลง/ชาวไร่</th><th class="n" data-field="export_rai">ไร่ Export</th><th data-field="export_status">สถานะ Export</th><th class="n" data-field="report_rai">ไร่ Report</th><th data-field="report_status">สถานะ Report</th><th class="n" data-field="diff_rai">ต่าง</th><th data-field="group">กลุ่ม</th></tr></thead>
+        <tbody data-draw="ptable"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<script>
+const nz = (v) => (v === null || v === undefined || v === '' ? null : +v);
+const sumOf = (rows, k) => d3.sum(rows, (r) => nz(r[k]) || 0);
+dash.calc('totals', {
+  title: 'ยอดรวมสองไฟล์',
+  description: 'รวมพื้นที่และจำนวนแปลงของแต่ละไฟล์ และของแต่ละกลุ่มผลเทียบ',
+  inputs: ['plots'],
+  fn: (plots) => {
+    const g = (name) => plots.filter((r) => r.group === name);
+    const inE = plots.filter((r) => nz(r.export_rai) != null), inR = plots.filter((r) => nz(r.report_rai) != null);
+    const mm = g('ทั้งสองไฟล์ พื้นที่ไม่ตรง'), pend = g('มีเฉพาะ Report (รอเตรียมดิน)'), ni = g('มีเฉพาะ Report (ไม่พบใน Export ทั้ง 2 รอบ)');
+    return [{
+      e_rai: sumOf(inE, 'export_rai'), e_plots: inE.length, r_rai: sumOf(inR, 'report_rai'), r_plots: inR.length,
+      both_plots: plots.filter((r) => nz(r.export_rai) != null && nz(r.report_rai) != null).length,
+      mm_plots: mm.length, mm_net: sumOf(mm, 'report_rai') - sumOf(mm, 'export_rai'),
+      pend_rai: sumOf(pend, 'report_rai'), pend_plots: pend.length, notin_rai: sumOf(ni, 'report_rai'), notin_plots: ni.length
+    }];
+  }
+});
+dash.calc('groups', {
+  title: 'สรุปตามกลุ่มผลเทียบ',
+  description: 'จำนวนแปลงและพื้นที่ของแต่ละกลุ่ม ส่วนต่าง = ไร่ Report − ไร่ Export',
+  inputs: ['plots'],
+  fn: (plots) => d3.rollups(plots, (v) => ({ plots: v.length, export_rai: sumOf(v, 'export_rai'), report_rai: sumOf(v, 'report_rai') }), (r) => r.group)
+    .map(([group, s]) => ({ group, ...s, diff_rai: s.report_rai - s.export_rai })).sort((a, b) => b.plots - a.plots)
+});
+dash.calc('zones', {
+  title: 'พื้นที่รายเขต',
+  description: 'ผลรวมไร่ของแต่ละไฟล์ แยกตามเขต',
+  inputs: ['plots'],
+  fn: (plots) => d3.rollups(plots, (v) => ({ export_rai: sumOf(v, 'export_rai'), report_rai: sumOf(v, 'report_rai') }), (r) => r.zone)
+    .map(([zone, s]) => ({ zone, ...s })).sort((a, b) => (+a.zone || 999) - (+b.zone || 999))
+});
+window.cfFmt = { r: d3.format(',.0f'), r2: d3.format(',.2f'), s2: d3.format('+,.2f') };
+const tdraw = (name, key, f) => dash.draw(name, (el) => {
+  const t = dash.data('totals');
+  if (t.status === 'loading') return;
+  el.classList.remove('dash-skeleton');
+  el.textContent = t.status === 'ok' && t.data[0] ? f(t.data[0][key]) : '—';
+});
+tdraw('t_e', 'e_rai', cfFmt.r); tdraw('t_r', 'r_rai', cfFmt.r); tdraw('t_b', 'both_plots', cfFmt.r); tdraw('t_m', 'mm_plots', cfFmt.r); tdraw('t_n', 'mm_net', cfFmt.r2);
+tdraw('k_e', 'e_rai', cfFmt.r); tdraw('k_ep', 'e_plots', cfFmt.r); tdraw('k_r', 'r_rai', cfFmt.r); tdraw('k_rp', 'r_plots', cfFmt.r);
+tdraw('k_pd', 'pend_rai', cfFmt.r); tdraw('k_pdp', 'pend_plots', cfFmt.r); tdraw('k_ni', 'notin_rai', cfFmt.r2); tdraw('k_nip', 'notin_plots', cfFmt.r);
+</script>
+<script>
+window.cfState = { group: '', zone: '', q: '' };
+window.cfRow = (vals, numIdx, key) => {
+  const tr = document.createElement('tr'); tr.dataset.key = key;
+  vals.forEach((v, i) => { const td = document.createElement('td'); td.textContent = v ?? ''; if (numIdx.includes(i)) td.className = 'n'; tr.append(td); });
+  return tr;
+};
+window.cfRedraw = () => { dash.draw('ptable'); dash.draw('pcount'); dash.draw('gsel'); dash.draw('zsel'); };
+dash.draw('gtable', (tb) => {
+  const d = dash.data('groups');
+  if (d.status !== 'ok') { tb.replaceChildren(); return; }
+  tb.replaceChildren(...d.data.map((r) => {
+    const tr = cfRow([r.group, cfFmt.r(r.plots), cfFmt.r2(r.export_rai), cfFmt.r2(r.report_rai), cfFmt.s2(r.diff_rai)], [1, 2, 3, 4], r.group);
+    const a = document.createElement('button'); a.className = 'dash-btn'; a.type = 'button'; a.textContent = r.group;
+    a.addEventListener('click', () => { cfState.group = r.group; cfRedraw(); document.getElementById('plots').scrollIntoView({ behavior: 'smooth' }); });
+    tr.firstChild.replaceChildren(a);
+    if (r.group.includes('ไม่ตรง') || r.group.includes('ไม่พบ')) tr.lastChild.classList.add('cf-bad');
+    return tr;
+  }));
+});
+dash.draw('zbars', (el) => {
+  const d = dash.data('zones');
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'โหลดข้อมูลรายเขตไม่สำเร็จ' : '—'; return; }
+  const rows = d.data; el.replaceChildren();
+  const keys = [['export_rai', 'Export 7 ธ.ค.'], ['report_rai', 'Report_Cane_growth']];
+  const lg = document.createElement('div'); lg.className = 'cf-ctl'; el.append(lg);
+  lg.replaceChildren(...keys.map(([k, n], i) => { const s = document.createElement('span'); s.className = 'cf-note';
+    const b = document.createElement('span'); b.className = 'cf-pill'; b.style.background = dash.colors[i]; b.textContent = ' '; s.append(b, ' ' + n); return s; }));
+  const W = el.clientWidth || 600, H = 400, m = { t: 10, r: 10, b: 30, l: 56 };
+  const x0 = d3.scaleBand().domain(rows.map((r) => r.zone)).range([m.l, W - m.r]).padding(0.2);
+  const x1 = d3.scaleBand().domain(keys.map((k) => k[0])).range([0, x0.bandwidth()]).padding(0.08);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.export_rai, r.report_rai))]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'แผนภูมิแท่งพื้นที่ไร่รายเขต Export เทียบ Report');
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(',.0f')).tickSize(-(W - m.l - m.r)))
+    .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickSize(0)).call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+  const tip = d3.select(el).append('div').attr('class', 'cf-tip').style('display', 'none');
+  const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r) => `translate(${x0(r.zone)},0)`);
+  g.selectAll('rect').data((r) => keys.map(([k, n], i) => ({ r, k, n, i }))).join('rect')
+    .attr('x', (o) => x1(o.k)).attr('width', x1.bandwidth()).attr('y', (o) => y(o.r[o.k])).attr('height', (o) => y(0) - y(o.r[o.k])).attr('rx', 2)
+    .style('fill', (o) => dash.colors[o.i])
+    .on('pointermove', (ev, o) => { const [px, py] = d3.pointer(ev, el);
+      tip.style('display', null).style('left', Math.min(px + 12, W - 230) + 'px').style('top', py + 12 + 'px')
+        .text(`เขต ${o.r.zone}: Export ${cfFmt.r2(o.r.export_rai)} ไร่ · Report ${cfFmt.r2(o.r.report_rai)} ไร่`); })
+    .on('pointerleave', () => tip.style('display', 'none'));
+});
+</script>
+<script>
+const qEl = document.getElementById('q');
+if (qEl) qEl.addEventListener('input', () => { cfState.q = qEl.value.trim(); dash.draw('ptable'); dash.draw('pcount'); });
+dash.draw('gsel', (sel) => {
+  const d = dash.data('plots');
+  const gs = d.status === 'ok' ? [...new Set(d.data.map((r) => r.group))] : [];
+  sel.replaceChildren(new Option('ทุกกลุ่ม', ''), ...gs.map((v) => new Option(v, v)));
+  sel.value = cfState.group;
+  sel.onchange = () => { cfState.group = sel.value; dash.draw('ptable'); dash.draw('pcount'); };
+});
+dash.draw('zsel', (sel) => {
+  const d = dash.data('plots');
+  const zs = d.status === 'ok' ? [...new Set(d.data.map((r) => r.zone))] : [];
+  sel.replaceChildren(new Option('ทุกเขต', ''), ...zs.map((v) => new Option('เขต ' + v, v)));
+  sel.value = cfState.zone;
+  sel.onchange = () => { cfState.zone = sel.value; dash.draw('ptable'); dash.draw('pcount'); };
+});
+window.cfRows = () => {
+  const d = dash.data('plots');
+  if (d.status !== 'ok') return null;
+  const q = cfState.q.toLowerCase();
+  return d.data.filter((r) => (!cfState.group || r.group === cfState.group) && (!cfState.zone || r.zone === cfState.zone)
+    && (!q || [r.plot, r.head, r.farmer, r.subzone].some((v) => String(v ?? '').toLowerCase().includes(q))));
+};
+const LIMIT = 500;
+dash.draw('pcount', (el) => {
+  const rows = cfRows();
+  if (!rows) { el.textContent = '—'; return; }
+  el.textContent = `${cfFmt.r(rows.length)} แปลง · Export ${cfFmt.r2(sumOf(rows, 'export_rai'))} ไร่ · Report ${cfFmt.r2(sumOf(rows, 'report_rai'))} ไร่` + (rows.length > LIMIT ? ` (แสดง ${LIMIT} แปลงแรก กรองเพื่อดูเพิ่ม)` : '');
+});
+const f2 = (v) => (nz(v) == null ? '' : cfFmt.r2(+v));
+dash.draw('ptable', (tb) => {
+  const rows = cfRows();
+  if (!rows) { tb.replaceChildren(); return; }
+  tb.replaceChildren(...rows.slice(0, LIMIT).map((r) => {
+    const tr = cfRow([r.plot, r.zone, r.subzone, r.head, r.farmer, f2(r.export_rai), r.export_status, f2(r.report_rai), r.report_status, nz(r.diff_rai) == null ? '' : cfFmt.s2(+r.diff_rai), r.group], [5, 7, 9], r.plot);
+    if (nz(r.diff_rai) && Math.abs(+r.diff_rai) > 0.005) tr.children[9].classList.add('cf-bad');
+    return tr;
+  }));
+});
+</script>
+
+</main>
+<script>dash._start();</script>
+</body>
+</html>

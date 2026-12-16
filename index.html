@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบติดตามอ้อย GIS – มิตรลาว</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Noto+Serif+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/home.css">
+</head>
+<body>
+<div class="wrap">
+<div class="banner"><h1>ระบบติดตามอ้อย GIS</h1></div>
+<nav class="topnav">
+  <a class="home" href="./">🏠 Home</a>
+  <details><summary>ฤดูตัด 26/27</summary><div class="dd"><a href="gis/">แดชบอร์ด GIS ตันต่อไร่</a><a href="cut/">ติดตามแปลงตัดอ้อย ฤดู 26/27</a><a href="harvest/">แดชบอร์ดผลตัดอ้อย 26/27</a><a href="remain/">แดชบอร์ดคาดการณ์อ้อยคงเหลือ</a></div></details><details><summary>ปลูก 27/28</summary><div class="dd"><a href="plant/">ส่งงานปลูกอ้อย ปี 27/28 (14 ธ.ค. 69)</a><a href="plant-all/">ติดตามปลูกอ้อยปี 27/28 รวมทุกเขต</a><a href="plant-11dec/">ส่งงานปลูกอ้อย ปี 27/28 (11 ธ.ค., ฉบับก่อนหน้า)</a></div></details><details><summary>พันธุ์และที่ดิน</summary><div class="dd"><a href="variety/">แผนการจัดการและสัดส่วนพันธุ์อ้อย 3 ปี</a><a href="lease/">ติดตามสัญญาเช่าที่ดิน มิตรลาว</a><a href="export/">เทียบพื้นที่ปลูก Export 7 ธ.ค.</a></div></details>
+  <a href="gis/">แผนที่ ตันต่อไร่</a>
+</nav>
+<main>
+<section class="panel"><h2>ฤดูตัด 26/27</h2><a href="gis/"><span>แดชบอร์ด GIS ตันต่อไร่<span class="d">ตันต่อไร่รายแปลงและรายกลุ่ม จากรายงาน GIS 30/11–14/12/2026</span></span></a><a href="cut/"><span>ติดตามแปลงตัดอ้อย ฤดู 26/27<span class="d">แผนที่แปลง สถานะการตัด และสรุปรายเขต</span></span></a><a href="harvest/"><span>แดชบอร์ดผลตัดอ้อย 26/27<span class="d">ผลตัดอ้อยรายแปลงและรายเขต ฤดู 26/27</span></span></a><a href="remain/"><span>แดชบอร์ดคาดการณ์อ้อยคงเหลือ<span class="d">อ้อยคงเหลือ แผนรับอ้อย กำลังตัด และประมาณการทั้งฤดู</span></span></a></section><section class="panel"><h2>ปลูก 27/28</h2><a href="plant/"><span>ส่งงานปลูกอ้อย ปี 27/28 (14 ธ.ค. 69)<span class="d">ยอดส่งงานปลูกเทียบเป้า รายเขตและหัวหน้ากลุ่ม (ล่าสุด)</span></span></a><a href="plant-all/"><span>ติดตามปลูกอ้อยปี 27/28 รวมทุกเขต<span class="d">ภาพรวมการปลูกทุกเขต แปลงค้างส่ง และแปลงไม่พบในระบบ</span></span></a><a href="plant-11dec/"><span>ส่งงานปลูกอ้อย ปี 27/28 (11 ธ.ค., ฉบับก่อนหน้า)<span class="d">รอบรายงาน 11 ธ.ค. เก็บไว้เทียบย้อนหลัง</span></span></a></section><section class="panel"><h2>พันธุ์และที่ดิน</h2><a href="variety/"><span>แผนการจัดการและสัดส่วนพันธุ์อ้อย 3 ปี<span class="d">สัดส่วนพันธุ์ 26/27, 27/28 และแผน 28/29</span></span></a><a href="lease/"><span>ติดตามสัญญาเช่าที่ดิน มิตรลาว<span class="d">แปลงเช่าและสถานะสัญญาเช่าที่ดิน</span></span></a><a href="export/"><span>เทียบพื้นที่ปลูก Export 7 ธ.ค.<span class="d">เทียบพื้นที่ Export กับ Report_Cane_growth</span></span></a></section>
+</main>
+<footer>ข้อมูลในเว็บนี้คัดลอกมาจากแดชบอร์ดใน Claude ณ วันที่สร้าง หากต้องการอัปเดตข้อมูล ให้แทนที่ไฟล์ในโฟลเดอร์ <code>data/</code></footer>
+</div>
+<script>
+// เปิดเมนูได้ทีละอัน และปิดเมื่อกดที่อื่น
+document.addEventListener('click', e => {
+  document.querySelectorAll('.topnav details[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+});
+</script>
+</body>
+</html>

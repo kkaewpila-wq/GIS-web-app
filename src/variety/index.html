@@ -1,0 +1,365 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.cv{display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.cv-head{text-align:center}
+.cv h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.cv-subtitle{font-size:var(--cds-font-size-heading);margin:var(--cds-gap-xs) 0 var(--cds-gap-sm);color:var(--color-fg-muted)}
+.cv-lede{font-size:var(--cds-font-size-body);line-height:1.7;margin:0 auto;max-width:900px}
+.cv-years{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-md);align-items:start}
+.yr{--yr:#2a8c82;--yr-soft:color-mix(in srgb,var(--yr) 12%,var(--color-panel));background:var(--yr-soft);border:1px solid color-mix(in srgb,var(--yr) 35%,var(--color-border-line));border-radius:calc(var(--cds-radius)*2);overflow:hidden;display:flex;flex-direction:column}
+.yr-b{--yr:#c4922a}
+.yr-c{--yr:#3f7f99}
+.yr-head{background:var(--yr);color:#fff;text-align:center;padding:var(--cds-pad-sm) var(--cds-pad-md);font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);letter-spacing:.02em}
+.yr-tag{display:inline-block;margin-left:8px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.22);vertical-align:middle;letter-spacing:0}
+.yr-body{padding:var(--cds-pad-md);display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.yr-kpis{display:grid;grid-template-columns:auto 1fr;gap:var(--cds-gap-sm);align-items:center}
+.yr-circle{width:118px;height:118px;border-radius:50%;background:var(--color-panel);border:4px solid var(--yr);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.25}
+.yr-circle small,.yr-share small{font-size:11px;color:var(--color-fg-muted)}
+.yr-circle strong{font-family:var(--font-anthropic-serif);font-weight:400;font-size:22px;font-variant-numeric:tabular-nums}
+.yr-share{background:var(--color-panel);border-radius:999px;border:1px solid var(--color-border-line);padding:var(--cds-pad-sm) var(--cds-pad-md);display:flex;align-items:center;gap:var(--cds-gap-sm);min-width:0}
+.yr-share-ring{width:46px;height:46px;flex:none}
+.yr-share-txt{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.yr-share-txt strong{font-family:var(--font-anthropic-serif);font-weight:400;font-size:24px;font-variant-numeric:tabular-nums}
+.yr-donut{position:relative;min-height:230px;display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;justify-content:center}
+.yr-donut svg{display:block;overflow:visible}
+.yr-donut text{font-size:11px;font-weight:600;fill:#fff;pointer-events:none}
+.yr-donut text.yr-center{fill:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-size:13px}
+.yr-legend{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--color-fg-muted);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 8px}
+.yr-legend span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.yr-legend i{width:9px;height:9px;border-radius:2px;flex:none}
+.yr-empty{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);text-align:center}
+.yr-tablewrap{overflow-x:auto}
+.yr-table{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:13px;font-variant-numeric:tabular-nums}
+.yr-table thead th{background:color-mix(in srgb,var(--yr) 22%,var(--color-panel));color:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-size:11px;padding:5px 6px;text-align:right;white-space:nowrap}
+.yr-table thead th:first-child{text-align:left;border-radius:999px 0 0 999px}
+.yr-table thead th:last-child{border-radius:0 999px 999px 0;text-align:center}
+.yr-table td{background:var(--color-panel);padding:5px 6px;text-align:right;white-space:nowrap}
+.yr-table td:first-child{text-align:left;border-radius:999px 0 0 999px}
+.yr-table td:last-child{border-radius:0 999px 999px 0;text-align:center}
+.yr-table td.yr-barcell{width:34%;text-align:left}
+.yr-dot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle;margin-right:6px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.yr-bar{height:14px;border-radius:2px;min-width:2px}
+.yr-up{color:var(--color-ok);font-weight:700}
+.yr-down{color:var(--color-bad);font-weight:700}
+.yr-flat{color:var(--color-fg-muted)}
+.yr-foot{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-sm) var(--cds-pad-md);font-size:12px;line-height:1.55;text-align:center}
+.yr-foot b{font-weight:var(--cds-font-weight-medium)}
+.yr-wait{display:inline-block;font-size:12px;color:var(--color-fg-muted);font-family:var(--font-anthropic-sans)}
+.cv-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 10px;font-size:12px;line-height:1.5;white-space:nowrap;z-index:5;color:var(--color-fg)}
+.cv-tip b{display:block}
+.cv-details{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md) var(--cds-pad-lg)}
+.cv-details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.cv-full{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;margin-top:var(--cds-gap-sm)}
+.cv-full th,.cv-full td{padding:5px 10px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.cv-full th:first-child,.cv-full td:first-child{text-align:left}
+.cv-full thead th{color:var(--color-fg-muted);font-size:12px;font-weight:var(--cds-font-weight-medium)}
+.cv-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.6;margin:0}
+.cv-fail{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+</style>
+
+<div class="cv" data-read lang="th">
+  <header class="cv-head" id="top">
+    <h1 id="title">แผนการจัดการและสัดส่วนพันธุ์อ้อย 3 ปี (2026/27 – 2028/29)</h1>
+    <p class="cv-subtitle">รายละเอียดทุกพันธุ์ · ข้อมูลปี 27/28 ณ 9/12/2026</p>
+    <p class="cv-lede">ปี 2026/27 พื้นที่อ้อยรวม <b data-draw="y-total" data-year="2026/27" data-source="year_summary" data-field="total" data-where="year=2026/27">—</b> ไร่ พันธุ์ <b data-draw="y-main" data-year="2026/27" data-source="year_summary" data-field="main" data-where="year=2026/27">—</b> ครอง <b data-draw="y-mainshare" data-year="2026/27" data-source="year_summary" data-field="main_share" data-where="year=2026/27">—</b>% · ปี 2027/28 อ้อยปลายฝน (SNONNNOWS) วัดพื้นที่เข้าระบบแล้ว <b data-draw="y-total" data-year="2027/28" data-source="year_summary" data-field="total" data-where="year=2027/28">—</b> ไร่ แต่ <b data-draw="y-unspec" data-year="2027/28" data-source="year_summary" data-field="unspecified_share" data-where="year=2027/28">—</b>% ยังไม่ระบุพันธุ์ · ปี 2028/29 เป็นตัวเลขตัวอย่างจากภาพอ้างอิง</p>
+  </header>
+
+  <div class="cv-years">
+    <!-- ===== 2026/27 ===== -->
+    <section class="yr yr-a" id="y2627">
+      <div class="yr-head">2026/27 <span class="yr-tag">ข้อมูลจริง</span></div>
+      <div class="yr-body">
+        <div class="yr-kpis">
+          <div class="yr-circle"><small>พื้นที่รวมทั้งหมด</small><strong data-draw="y-total" data-year="2026/27" data-source="year_summary" data-field="total" data-where="year=2026/27">—</strong><small>ไร่</small></div>
+          <div class="yr-share">
+            <svg class="yr-share-ring" data-draw="y-ring" data-year="2026/27" viewBox="0 0 46 46" role="img" aria-label="สัดส่วนพันธุ์หลัก"></svg>
+            <div class="yr-share-txt"><small>% สัดส่วนพันธุ์หลัก</small><strong data-draw="y-mainshare" data-year="2026/27" data-source="year_summary" data-field="main_share" data-where="year=2026/27">—</strong><small>พันธุ์ <span data-draw="y-main" data-year="2026/27" data-source="year_summary" data-field="main" data-where="year=2026/27">—</span></small></div>
+          </div>
+        </div>
+        <div class="yr-donut dash-skeleton" id="donut-2627" data-draw="yr-donut" data-year="2026/27" data-source="rows_2627"></div>
+        <div class="yr-tablewrap">
+          <table class="yr-table" data-source="rows_2627" data-row-key="variety">
+            <thead><tr><th data-field="variety">พันธุ์</th><th aria-label="แถบพื้นที่"></th><th data-field="area">พื้นที่รวม (ไร่)</th><th data-field="share">% สัดส่วน</th><th>แนวโน้ม</th></tr></thead>
+            <tbody data-draw="yr-table" data-year="2026/27"></tbody>
+          </table>
+        </div>
+        <div class="yr-foot"><b>ที่มา:</b> Report_Cane_Area.xlsx (อ้อยปลายฝน + อ้อยตอ) <span data-draw="y-plots" data-year="2026/27" data-source="year_summary" data-field="plots" data-where="year=2026/27">—</span> แปลง · "อื่น ๆ" รวมพันธุ์ที่เหลือและแปลงไม่ระบุพันธุ์ · ไม่มีแนวโน้มเพราะเป็นปีแรกในชุดข้อมูล</div>
+      </div>
+    </section>
+
+    <!-- ===== 2027/28 ===== -->
+    <section class="yr yr-b" id="y2728">
+      <div class="yr-head">2027/28 <span class="yr-tag">ข้อมูลจริง (บางส่วน)</span></div>
+      <div class="yr-body">
+        <div class="yr-kpis">
+          <div class="yr-circle"><small>พื้นที่รวมทั้งหมด</small><strong data-draw="y-total" data-year="2027/28" data-source="year_summary" data-field="total" data-where="year=2027/28">—</strong><small>ไร่</small></div>
+          <div class="yr-share">
+            <svg class="yr-share-ring" data-draw="y-ring" data-year="2027/28" viewBox="0 0 46 46" role="img" aria-label="สัดส่วนพันธุ์หลัก"></svg>
+            <div class="yr-share-txt"><small>% สัดส่วนพันธุ์หลัก</small><strong data-draw="y-mainshare" data-year="2027/28" data-source="year_summary" data-field="main_share" data-where="year=2027/28">—</strong><small data-draw="y-mainline" data-year="2027/28">—</small></div>
+          </div>
+        </div>
+        <div class="yr-donut dash-skeleton" id="donut-2728" data-draw="yr-donut" data-year="2027/28" data-source="rows_2728"></div>
+        <div class="yr-tablewrap">
+          <table class="yr-table" data-source="rows_2728" data-row-key="variety">
+            <thead><tr><th data-field="variety">พันธุ์</th><th aria-label="แถบพื้นที่"></th><th data-field="area">พื้นที่รวม (ไร่)</th><th data-field="share">% สัดส่วน</th><th>แนวโน้ม</th></tr></thead>
+            <tbody data-draw="yr-table" data-year="2027/28"></tbody>
+          </table>
+        </div>
+        <div class="yr-foot"><b>ที่มา:</b> Report_Cane_growth.xlsx ข้อมูล ณ 9/12/2026 เฉพาะอ้อยปลายฝน SNONNNOWS · <span data-draw="y-plots" data-year="2027/28" data-source="year_summary" data-field="plots" data-where="year=2027/28">—</span> แปลง · พันธุ์ตาม GENE_ID ในระบบ · "ไม่ระบุพันธุ์" คือแปลงที่ยังไม่มีพันธุ์ในระบบ · ไม่แสดงแนวโน้มเพราะยังรับพันธุ์ไม่ครบ</div>
+      </div>
+    </section>
+
+    <!-- ===== 2028/29 ===== -->
+    <section class="yr yr-c" id="y2829">
+      <div class="yr-head">2028/29 <span class="yr-tag">ตัวเลขตัวอย่าง</span></div>
+      <div class="yr-body">
+        <div class="yr-kpis">
+          <div class="yr-circle"><small>พื้นที่รวมทั้งหมด</small><strong data-draw="y-total" data-year="2028/29" data-source="year_summary" data-field="total" data-where="year=2028/29">—</strong><small>ไร่</small></div>
+          <div class="yr-share">
+            <svg class="yr-share-ring" data-draw="y-ring" data-year="2028/29" viewBox="0 0 46 46" role="img" aria-label="สัดส่วนพันธุ์หลัก"></svg>
+            <div class="yr-share-txt"><small>% สัดส่วนพันธุ์หลัก</small><strong data-draw="y-mainshare" data-year="2028/29" data-source="year_summary" data-field="main_share" data-where="year=2028/29">—</strong><small>พันธุ์ <span data-draw="y-main" data-year="2028/29" data-source="year_summary" data-field="main" data-where="year=2028/29">—</span></small></div>
+          </div>
+        </div>
+        <div class="yr-donut dash-skeleton" id="donut-2829" data-draw="yr-donut" data-year="2028/29" data-source="rows_2829"></div>
+        <div class="yr-tablewrap">
+          <table class="yr-table" data-source="rows_2829" data-row-key="variety">
+            <thead><tr><th data-field="variety">พันธุ์</th><th aria-label="แถบพื้นที่"></th><th data-field="area">พื้นที่รวม (ไร่)</th><th data-field="share">% สัดส่วน</th><th>แนวโน้ม</th></tr></thead>
+            <tbody data-draw="yr-table" data-year="2028/29"></tbody>
+          </table>
+        </div>
+        <div class="yr-foot"><b>ตัวเลขตัวอย่างจากภาพอ้างอิง ไม่ใช่ข้อมูลจากระบบ</b> · <span data-draw="y-note" data-year="2028/29" data-source="sample_2829_summary" data-field="note" data-row="0">—</span></div>
+      </div>
+    </section>
+  </div>
+
+  <details class="cv-details" id="full-2627">
+    <summary>รายชื่อพันธุ์ทั้งหมด ปี 2026/27 (ปลายฝน / ตอ)</summary>
+    <div class="yr-tablewrap">
+      <table class="cv-full" data-source="cane_2627" data-row-key="variety">
+        <thead><tr><th data-field="variety">พันธุ์</th><th data-field="area_plant">ปลายฝน (ไร่)</th><th data-field="area_ratoon">ตอ (ไร่)</th><th data-field="area">รวม (ไร่)</th><th data-field="plots">แปลง</th></tr></thead>
+        <tbody data-draw="full-table"></tbody>
+      </table>
+    </div>
+    <p class="cv-note">ชื่อพันธุ์ที่สะกดต่างกันถูกรวมเป็นชื่อเดียว: MP2 และ MP-2 → MPT-2, MTP-504 → MPT-504, MTP-1048 → MPT-1048, MTP-1782 → MPT-1782, MPT-14-12-618 → MPT14-12-618, kk-5 → KK-5, UT-7(ยางค้ำ) → UT-7</p>
+  </details>
+</div>
+
+<script>
+// ================= calcs =================
+dash.calc('rows_2627', {
+  inputs: ['cane_2627'],
+  title: 'ตารางพันธุ์ ปี 2026/27',
+  description: '9 พันธุ์ที่มีพื้นที่มากที่สุด และ "อื่น ๆ" (พันธุ์ที่เหลือ + ไม่ระบุพันธุ์); สัดส่วน = พื้นที่ ÷ พื้นที่รวม × 100',
+  fn: (cane_2627) => {
+    const rows = cane_2627.map((r) => ({variety: r.variety, area: +r.area || 0}));
+    const total = rows.reduce((s, r) => s + r.area, 0);
+    const named = rows.filter((r) => r.variety !== 'ไม่ระบุพันธุ์').sort((a, b) => b.area - a.area);
+    const top = named.slice(0, 9);
+    const rest = total - top.reduce((s, r) => s + r.area, 0);
+    return [...top, {variety: 'อื่น ๆ', area: rest}].map((r) => ({variety: r.variety, area: +r.area.toFixed(2), share: +((r.area / total) * 100).toFixed(1), trend: null}));
+  },
+});
+
+dash.calc('rows_2728', {
+  inputs: ['cane_2728'],
+  title: 'ตารางพันธุ์ ปี 2027/28',
+  description: '8 พันธุ์ที่มีพื้นที่มากที่สุด, "อื่น ๆ" (พันธุ์ที่เหลือ) และ "ไม่ระบุพันธุ์" (แปลงที่ยังไม่มีใบส่งพันธุ์); สัดส่วน = พื้นที่ ÷ พื้นที่รวม × 100',
+  fn: (cane_2728) => {
+    const rows = cane_2728.map((r) => ({variety: r.variety, area: +r.area || 0}));
+    const total = rows.reduce((s, r) => s + r.area, 0);
+    const named = rows.filter((r) => r.variety !== 'ไม่ระบุพันธุ์').sort((a, b) => b.area - a.area);
+    const top = named.slice(0, 8);
+    const others = named.slice(8).reduce((s, r) => s + r.area, 0);
+    const unspec = rows.filter((r) => r.variety === 'ไม่ระบุพันธุ์').reduce((s, r) => s + r.area, 0);
+    const out = [...top];
+    if (others > 0) out.push({variety: 'อื่น ๆ', area: others});
+    if (unspec > 0) out.push({variety: 'ไม่ระบุพันธุ์', area: unspec});
+    return out.map((r) => ({variety: r.variety, area: +r.area.toFixed(2), share: +((r.area / total) * 100).toFixed(1), trend: null}));
+  },
+});
+
+dash.calc('rows_2829', {
+  inputs: ['sample_2829'],
+  title: 'ตารางพันธุ์ ปี 2028/29 (ตัวอย่าง)',
+  description: 'ตัวเลขตามภาพอ้างอิงทุกช่อง ไม่ได้คำนวณใหม่',
+  fn: (sample_2829) => sample_2829.map((r) => ({variety: r.variety, area: +r.area, share: +r.share, trend: r.trend})),
+});
+
+dash.calc('year_summary', {
+  inputs: ['cane_2627', 'cane_2728', 'sample_2829_summary'],
+  title: 'สรุปรายปี',
+  description: 'พื้นที่รวม, จำนวนแปลง, พันธุ์หลักและสัดส่วน (ปีที่ไม่ระบุพันธุ์เกินครึ่งถือว่ารอข้อมูล); ปี 2028/29 ใช้ตัวเลขตัวอย่างจากภาพ',
+  fn: (cane_2627, cane_2728, sample_2829_summary) => {
+    const sum = (rows, year) => {
+      const total = rows.reduce((s, r) => s + (+r.area || 0), 0);
+      const plots = rows.reduce((s, r) => s + (+r.plots || 0), 0);
+      const named = rows.filter((r) => r.variety !== 'ไม่ระบุพันธุ์').sort((a, b) => (+b.area || 0) - (+a.area || 0));
+      const unspec = rows.filter((r) => r.variety === 'ไม่ระบุพันธุ์').reduce((s, r) => s + (+r.area || 0), 0);
+      const pending = unspec / total > 0.5;
+      return {year, total: +total.toFixed(2), plots, main: pending ? null : named[0]?.variety ?? null, main_share: pending || !named[0] ? null : +(((+named[0].area) / total) * 100).toFixed(1), unspecified_share: +((unspec / total) * 100).toFixed(1), sample: false};
+    };
+    const s = sample_2829_summary[0] || {};
+    return [
+      sum(cane_2627, '2026/27'),
+      sum(cane_2728, '2027/28'),
+      {year: '2028/29', total: +s.total, plots: null, main: s.main ?? null, main_share: +s.main_share, unspecified_share: null, sample: true},
+    ];
+  },
+});
+</script>
+
+<script>
+// ================= helpers =================
+window.cvF = {rai: d3.format(',.2f'), rai0: d3.format(',.0f'), pct: d3.format('.1f'), int: d3.format(',')};
+window.cvColors = {
+  'KK-3': '#d23b36', 'MPT-618': '#2f9e52', 'UT-5': '#2a6fc9', 'UT-7': '#8a4bb5', 'MPT-2': '#b8742a',
+  'MPT-504': '#5c6f82', 'MPT-618+UT-5': '#1a9c8c', 'MPT14-12-618': '#e0801f', 'KK07-250': '#c9a227',
+  'MPT703*': '#3b5bdb', 'KK07-250**': '#c9a227', 'KK07-037**': '#6b8e23', 'MPT-1217': '#7b5140', 'MPT251': '#9aa82a',
+  'อื่น ๆ': '#aab3bd', 'ไม่ระบุพันธุ์': '#c3cad2',
+};
+window.cvExtra = ['#e65f8e', '#4fb3d9', '#9b8f2a', '#7d6bd1', '#3d8f6a'];
+window.cvColor = (v, i) => cvColors[v] || cvExtra[i % cvExtra.length];
+window.cvYearRows = {'2026/27': 'rows_2627', '2027/28': 'rows_2728', '2028/29': 'rows_2829'};
+window.cvYearColor = {'2026/27': '#2a8c82', '2027/28': '#c4922a', '2028/29': '#3f7f99'};
+window.cvSummaryRow = (year) => {
+  const d = dash.data('year_summary');
+  return {d, row: d.status === 'ok' && d.data ? d.data.find((r) => r.year === year) : null};
+};
+window.cvTip = (box) => {
+  const tip = document.createElement('div'); tip.className = 'cv-tip'; tip.hidden = true; box.appendChild(tip);
+  return {
+    show(ev, title, lines) {
+      tip.replaceChildren();
+      const b = document.createElement('b'); b.textContent = title; tip.appendChild(b);
+      for (const l of lines) { const s = document.createElement('div'); s.textContent = l; tip.appendChild(s); }
+      tip.hidden = false;
+      const r = box.getBoundingClientRect();
+      let x = ev.clientX - r.left + 12; const y = ev.clientY - r.top + 12;
+      if (x + tip.offsetWidth > box.clientWidth) x = Math.max(0, ev.clientX - r.left - tip.offsetWidth - 12);
+      tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    },
+    hide() { tip.hidden = true; },
+  };
+};
+</script>
+
+<script>
+// ================= figures =================
+const cvYearField = (name, field, fmt, empty) => dash.draw(name, (el) => {
+  const {row} = cvSummaryRow(el.dataset.year);
+  if (!row) { el.textContent = '—'; return; }
+  if (row[field] == null) {
+    el.replaceChildren();
+    if (empty) { const s = document.createElement('span'); s.className = 'yr-wait'; s.textContent = empty; el.appendChild(s); } else el.textContent = '—';
+    return;
+  }
+  el.textContent = fmt(row[field]);
+});
+cvYearField('y-total', 'total', cvF.rai0);
+cvYearField('y-main', 'main', String, 'รอข้อมูล');
+cvYearField('y-mainshare', 'main_share', cvF.pct, 'รอข้อมูล');
+cvYearField('y-unspec', 'unspecified_share', cvF.pct);
+cvYearField('y-plots', 'plots', cvF.int);
+
+dash.draw('y-mainline', (el) => {
+  const {row} = cvSummaryRow(el.dataset.year);
+  el.textContent = row && row.main ? 'พันธุ์ ' + row.main : (row ? 'ยังไม่ระบุพันธุ์ ' + cvF.pct(row.unspecified_share) + '% ของพื้นที่' : '—');
+});
+
+dash.draw('y-ring', (el) => {
+  const {row} = cvSummaryRow(el.dataset.year);
+  const v = row && row.main_share != null ? row.main_share : 0;
+  const svg = d3.select(el); svg.selectAll('*').remove();
+  const arc = d3.arc().innerRadius(15).outerRadius(22);
+  const g = svg.append('g').attr('transform', 'translate(23,23)');
+  g.append('path').attr('d', arc({startAngle: 0, endAngle: 2 * Math.PI})).style('fill', 'var(--color-border-line)');
+  g.append('path').attr('d', arc({startAngle: 0, endAngle: 2 * Math.PI * Math.min(100, v) / 100})).style('fill', cvYearColor[el.dataset.year]);
+  g.append('text').attr('text-anchor', 'middle').attr('dy', '0.35em').style('font-size', '13px').style('font-weight', '700').style('fill', 'var(--color-fg)').text('%');
+});
+
+dash.draw('y-note', (el) => {
+  const d = dash.data('sample_2829_summary');
+  el.textContent = d.status === 'ok' && d.data && d.data[0] && d.data[0].note ? d.data[0].note : '—';
+});
+</script>
+
+<script>
+// ================= donut =================
+dash.draw('yr-donut', (el) => {
+  const year = el.dataset.year;
+  const d = dash.data(cvYearRows[year]);
+  if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  if (d.status !== 'ok' || !d.data || !d.data.length) {
+    if (d.status === 'error') { const p = document.createElement('p'); p.className = 'cv-fail'; p.textContent = 'โหลดข้อมูลไม่สำเร็จ'; el.appendChild(p); }
+    return;
+  }
+  const rows = d.data.filter((r) => r.share > 0 || r.area > 0);
+  const size = Math.max(170, Math.min(210, el.clientWidth - 120));
+  const R = size / 2, r0 = R * 0.52;
+  const svg = d3.select(el).append('svg').attr('width', size).attr('height', size)
+    .attr('role', 'img').attr('aria-label', `โดนัทสัดส่วนพันธุ์อ้อย ปี ${year}: ` + rows.map((r) => `${r.variety} ${cvF.pct(r.share)}%`).join(', '));
+  const g = svg.append('g').attr('transform', `translate(${R},${R})`);
+  const pie = d3.pie().sort(null).value((r) => Math.max(r.share, 0.4));
+  const arc = d3.arc().innerRadius(r0).outerRadius(R - 2).padAngle(0.008);
+  const lab = d3.arc().innerRadius((r0 + R) / 2).outerRadius((r0 + R) / 2);
+  const tip = cvTip(el);
+  const arcs = pie(rows);
+  g.selectAll('path').data(arcs).join('path').attr('d', arc)
+    .style('fill', (a, i) => cvColor(a.data.variety, i)).style('stroke', 'var(--color-panel)').style('stroke-width', 1.5)
+    .on('pointermove', (ev, a) => tip.show(ev, a.data.variety, [`${cvF.rai(a.data.area)} ไร่`, `${cvF.pct(a.data.share)}%`]))
+    .on('pointerleave', () => tip.hide());
+  g.selectAll('text.l').data(arcs.filter((a) => a.endAngle - a.startAngle > 0.45)).join('text').attr('class', 'l')
+    .attr('transform', (a) => `translate(${lab.centroid(a)})`).attr('text-anchor', 'middle').attr('dy', '0.35em')
+    .text((a) => a.data.variety);
+  g.append('text').attr('class', 'yr-center').attr('text-anchor', 'middle').attr('dy', '-0.3em').text('% สัดส่วน');
+  g.append('text').attr('class', 'yr-center').attr('text-anchor', 'middle').attr('dy', '1em').text('พันธุ์');
+  const lg = document.createElement('div'); lg.className = 'yr-legend';
+  rows.forEach((r, i) => {
+    const s = document.createElement('span'); const sw = document.createElement('i'); sw.style.background = cvColor(r.variety, i);
+    s.appendChild(sw); s.appendChild(document.createTextNode(`${r.variety} ${cvF.pct(r.share)}%`)); lg.appendChild(s);
+  });
+  el.appendChild(lg);
+});
+</script>
+
+<script>
+// ================= tables =================
+dash.draw('yr-table', (tb) => {
+  const year = tb.dataset.year;
+  const d = dash.data(cvYearRows[year]);
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !d.data) {
+    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 5; td.className = 'cv-fail'; td.textContent = 'โหลดตารางไม่สำเร็จ'; }
+    return;
+  }
+  const max = d3.max(d.data, (r) => r.area) || 1;
+  d.data.forEach((r, i) => {
+    const tr = tb.insertRow();
+    const c0 = tr.insertCell();
+    const dot = document.createElement('span'); dot.className = 'yr-dot'; dot.style.background = cvColor(r.variety, i);
+    c0.appendChild(dot); c0.appendChild(document.createTextNode(r.variety));
+    const cb = tr.insertCell(); cb.className = 'yr-barcell';
+    const bar = document.createElement('div'); bar.className = 'yr-bar'; bar.style.width = Math.max(1, (r.area / max) * 100) + '%'; bar.style.background = cvColor(r.variety, i);
+    cb.appendChild(bar);
+    tr.insertCell().textContent = cvF.rai0(r.area);
+    tr.insertCell().textContent = cvF.pct(r.share);
+    const ct = tr.insertCell();
+    const t = {up: ['↑', 'yr-up', 'เพิ่มขึ้น'], down: ['↓', 'yr-down', 'ลดลง'], flat: ['—', 'yr-flat', 'คงที่']}[r.trend] || ['–', 'yr-flat', 'ไม่มีข้อมูลแนวโน้ม'];
+    const sp = document.createElement('span'); sp.className = t[1]; sp.textContent = t[0]; sp.setAttribute('aria-label', t[2]); ct.appendChild(sp);
+  });
+});
+
+dash.draw('full-table', (tb) => {
+  const d = dash.data('cane_2627');
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !d.data) return;
+  for (const r of d.data) {
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = r.variety;
+    for (const k of ['area_plant', 'area_ratoon', 'area']) tr.insertCell().textContent = +r[k] ? cvF.rai(+r[k]) : '–';
+    tr.insertCell().textContent = cvF.int(+r.plots);
+  }
+});
+</script>

@@ -1,0 +1,5 @@
+.site-nav{position:sticky;top:0;z-index:5000;display:flex;align-items:center;gap:10px;background:#222;color:#fff;padding:8px 14px;box-shadow:0 1px 4px rgba(0,0,0,.15);font-family:"Sarabun",system-ui,sans-serif;font-size:14.5px}
+.site-nav a.home{color:#fff;text-decoration:none;font-weight:700;white-space:nowrap}
+.site-nav select{flex:1;min-width:0;max-width:420px;font:inherit;padding:5px 8px;border-radius:8px;border:0}
+.site-nav .src{margin-left:auto;font-size:12px;opacity:.8;white-space:nowrap}
+@media(max-width:600px){.site-nav .src{display:none}}
