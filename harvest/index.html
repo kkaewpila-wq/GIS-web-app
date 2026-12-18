@@ -93,7 +93,7 @@
 
   <section class="card" id="ds-table" data-embeddable>
     <h2>แยก 3 สถานะ เข้าหีบ / ทำพันธุ์ / เข้าหีบ+ทำพันธุ์</h2>
-    <p class="note">ตัดพันธุ์จริงและมีอ้อยเข้าหีบ = เข้าหีบ+ทำพันธุ์ · ตัดพันธุ์จริง ไม่มีเข้าหีบ = ทำพันธุ์ · ไม่ได้ตัดพันธุ์ = เข้าหีบ · แปลงทำพันธุ์ที่ยังไม่ตัดคงสถานะเดิม · ตันประเมินจาก Cropcutting รอบ 2</p>
+    <p class="note">ตัดพันธุ์จริงและมีอ้อยเข้าหีบ = เข้าหีบ+ทำพันธุ์ · แปลงทำพันธุ์ที่มีอ้อยส่งเข้าหีบ = เข้าหีบ+ทำพันธุ์ (แม้ยังไม่มีตันตัดพันธุ์) · ตัดพันธุ์จริง ไม่มีเข้าหีบ = ทำพันธุ์ · แปลงเข้าหีบที่ไม่ได้ตัดพันธุ์ = เข้าหีบ · แปลงทำพันธุ์ที่ยังไม่ตัดคงสถานะเดิม · ตันประเมินจาก Cropcutting รอบ 2</p>
     <div class="tw"><table data-source="byDS" data-row-key="key">
       <thead><tr><th data-field="key">สถานะ</th><th data-field="plots">แปลง</th><th data-field="area">พื้นที่ (ไร่)</th><th data-field="est">ตันประเมิน CC รอบ 2</th><th data-field="cutShare">% ตัดแล้ว</th><th data-field="del">เข้าหีบ (ตัน)</th><th data-field="seed">ตัดพันธุ์ (ตัน)</th><th data-field="chg">ต้องแก้สถานะ</th><th data-field="upd">ยังไม่อัปเดต</th><th data-field="yAct">Yield จริง</th><th data-field="yCC2">Yield CC2</th><th data-field="yRatio">จริง ÷ CC2</th></tr></thead>
       <tbody data-draw="dsBody"></tbody>
