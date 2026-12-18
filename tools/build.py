@@ -27,6 +27,11 @@ PAGES = [
     ('variety', 'variety', 'แผนการจัดการและสัดส่วนพันธุ์อ้อย 3 ปี', 'สัดส่วนพันธุ์ 26/27, 27/28 และแผน 28/29', 'พันธุ์และที่ดิน'),
     ('lease', 'lease', 'ติดตามสัญญาเช่าที่ดิน มิตรลาว', 'แปลงเช่าและสถานะสัญญาเช่าที่ดิน', 'พันธุ์และที่ดิน'),
     ('export', 'export', 'เทียบพื้นที่ปลูก Export 7 ธ.ค.', 'เทียบพื้นที่ Export กับ Report_Cane_growth', 'พันธุ์และที่ดิน'),
+    # เอกสาร: src/reports/<ชื่อ>.html (แปลงมาจาก Claude Docs)
+    ('report:harvest-report', 'report-harvest', 'รายงานผลตัดอ้อย ฤดู 26/27 (15 ธ.ค. 2026)', 'สรุปผลตัด ตันเข้าหีบ Yield จริงเทียบประเมิน และแปลงที่ต้องอัปเดต', 'เอกสารและรายงาน'),
+    ('report:harvest-steps', 'report-steps', 'ขั้นตอนการทำรายงานผลตัดอ้อย 26/27', 'ไฟล์ที่ใช้ วิธีคำนวณตัน พื้นที่ตัด และ Yield ทีละขั้น', 'เอกสารและรายงาน'),
+    ('report:yield-methods', 'report-yield-methods', 'เปรียบเทียบ 8 วิธีประเมินผลผลิตอ้อย ฤดู 2569/70', 'จุดแข็งจุดอ่อนแต่ละวิธี และกรอบรวมผลเป็นตัวเลขเดียว', 'เอกสารและรายงาน'),
+    ('report:rainfall', 'report-rainfall', 'รายงานวิเคราะห์ปริมาณน้ำฝนปี 2569', 'ฝนรายเดือน รายปี และรายจุดวัด พร้อมข้อเสนอแนะ', 'เอกสารและรายงาน'),
 ]
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
@@ -85,6 +90,32 @@ def build_dash(src, slug, title):
 {frag}
 </main>
 <script>dash._start();</script>
+</body>
+</html>
+'''
+    open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(page)
+
+
+def build_report(name, slug, title):
+    """หน้าเอกสาร: ห่อเนื้อหา src/reports/<name>.html ด้วยแถบเมนูและรูปแบบตัวอักษร"""
+    body = open(os.path.join(ROOT, 'src', 'reports', name + '.html'), encoding='utf-8').read()
+    out = os.path.join(ROOT, slug)
+    os.makedirs(out, exist_ok=True)
+    page = f'''<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+{FONTS}
+<link rel="stylesheet" href="../assets/dash.css">
+<link rel="stylesheet" href="../assets/report.css">
+</head>
+<body>
+{nav(slug)}
+<main class="report">
+{body}
+</main>
 </body>
 </html>
 '''
@@ -151,6 +182,8 @@ if __name__ == '__main__':
     for src, slug, title, _, _ in PAGES:
         if src == 'cut':
             build_cut(slug)
+        elif src.startswith('report:'):
+            build_report(src[7:], slug, title)
         else:
             build_dash(src, slug, title)
         print('built', slug)
